@@ -1,0 +1,3164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DiagCalc Pro — Clinical Laboratory Workbench</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f1f5f9;
+  --surface: #ffffff;
+  --surface2: #f8fafc;
+  --surface3: #eef2f6;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --accent: #0284c7;
+  --accent-hover: #0369a1;
+  --accent-soft: #e0f2fe;
+  --text: #0f172a;
+  --muted: #64748b;
+  --label: #334155;
+  --required: #ef4444;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --success: #059669;
+  --success-bg: #d1fae5;
+  --warn: #b45309;
+  --warn-bg: #fef3c7;
+  --danger: #dc2626;
+  --danger-bg: #fee2e2;
+  --info: #0284c7;
+  --info-bg: #e0f2fe;
+  --purple: #7c3aed;
+  --purple-bg: #ede9fe;
+  --shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+}
+[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface2: #1e293b;
+  --surface3: #283548;
+  --border: #334155;
+  --border-strong: #475569;
+  --accent: #38bdf8;
+  --accent-hover: #0ea5e9;
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --label: #cbd5e1;
+  --success: #34d399;
+  --success-bg: rgba(16, 185, 129, 0.16);
+  --warn: #fbbf24;
+  --warn-bg: rgba(245, 158, 11, 0.16);
+  --danger: #f87171;
+  --danger-bg: rgba(239, 68, 68, 0.16);
+  --info: #38bdf8;
+  --info-bg: rgba(14, 165, 233, 0.16);
+  --purple: #a78bfa;
+  --purple-bg: rgba(139, 92, 246, 0.18);
+  --shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.5;
+  transition: background-color 0.25s, color 0.25s;
+}
+code, .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+
+/* Header */
+header {
+  position: sticky; top: 0; z-index: 250;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 20px;
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+}
+.brand-wrap { display: flex; align-items: center; gap: 10px; }
+.logo { font-weight: 800; font-size: 1.15rem; color: var(--accent); letter-spacing: -0.02em; }
+.logo span { color: var(--text); }
+.version-pill {
+  font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+  background: var(--accent-soft); color: var(--accent);
+  padding: 2px 8px; border-radius: 999px;
+}
+.header-actions { display: flex; align-items: center; gap: 8px; }
+.live-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 0.72rem; font-weight: 600; color: var(--success);
+  background: var(--success-bg); padding: 4px 10px; border-radius: 999px;
+}
+.live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success); animation: pulse-dot 2s infinite; }
+@keyframes pulse-dot { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+.theme-btn {
+  background: var(--surface2); border: 1px solid var(--border);
+  padding: 6px 12px; border-radius: 999px; cursor: pointer;
+  color: var(--text); font-weight: 600; font-size: 0.78rem;
+}
+.theme-btn:hover { border-color: var(--accent); }
+
+/* Main Container */
+.wrap { max-width: 1120px; margin: 0 auto; padding: 18px 14px 110px; }
+
+/* Tabs */
+.tabs-container { overflow-x: auto; margin-bottom: 18px; padding-bottom: 6px; -webkit-overflow-scrolling: touch; }
+.tabs { display: flex; gap: 6px; flex-wrap: nowrap; min-width: min-content; }
+.tab {
+  flex: 0 0 auto; min-width: 86px; padding: 8px 11px;
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--text); font-weight: 600; font-size: 0.8rem;
+  cursor: pointer; border-radius: var(--radius-sm); text-align: center;
+  position: relative; transition: all 0.15s;
+}
+.tab:hover { border-color: var(--accent); }
+.tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.tab.omni-tab { border-color: var(--purple); color: var(--purple); min-width: 122px; }
+.tab.omni-tab.active { background: var(--purple); color: #fff; border-color: var(--purple); }
+.tab.util-tab { border-color: var(--border-strong); color: var(--label); }
+.tab.util-tab.active { background: var(--info); color: #fff; border-color: var(--info); }
+.tab small { display: block; font-size: 0.64rem; font-weight: 500; opacity: 0.85; margin-top: 1px; }
+.tab-badge {
+  position: absolute; top: -5px; right: -5px;
+  background: var(--success); color: #fff;
+  font-size: 0.62rem; font-weight: 700; min-width: 16px; height: 16px;
+  border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+  padding: 0 4px;
+}
+
+/* Global Patient Bar */
+.patient-bar {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px 18px; margin-bottom: 18px;
+  box-shadow: var(--shadow);
+  display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px;
+}
+.patient-bar-title {
+  font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;
+  color: var(--accent); width: 100%; margin-bottom: -6px;
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+}
+.pat-field { flex: 1 1 130px; min-width: 120px; display: flex; flex-direction: column; gap: 4px; }
+.pat-field label { font-size: 0.76rem; font-weight: 600; color: var(--label); }
+.pat-field input, .pat-field select {
+  background: var(--surface2); border: 1px solid var(--border);
+  color: var(--text); font-size: 0.9rem; padding: 8px 10px;
+  border-radius: var(--radius-sm); outline: none; font-family: inherit;
+}
+.pat-field input:focus, .pat-field select:focus { border-color: var(--accent); background: var(--surface); }
+.pat-field input.error-input { border-color: var(--danger) !important; background: var(--danger-bg); }
+.peds-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 0.72rem; font-weight: 700; background: var(--purple-bg); color: var(--purple);
+  padding: 3px 9px; border-radius: 999px;
+}
+
+/* Omni Toolbar */
+.omni-toolbar {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+  margin-bottom: 14px;
+}
+.omni-toolbar-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.mini-btn {
+  background: var(--surface); border: 1px solid var(--border); color: var(--label);
+  padding: 6px 11px; border-radius: var(--radius-sm); font-size: 0.76rem; font-weight: 600;
+  cursor: pointer; transition: 0.15s;
+}
+.mini-btn:hover { border-color: var(--accent); color: var(--accent); }
+.mini-btn.preset-btn { background: var(--surface2); }
+.mini-btn.preset-btn:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+/* Cards */
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); margin-bottom: 18px;
+  box-shadow: var(--shadow); overflow: visible;
+}
+.card-head {
+  padding: 14px 18px; border-bottom: 1px solid var(--border);
+  background: var(--surface2); border-radius: var(--radius) var(--radius) 0 0;
+  display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.card-head.collapsible { cursor: pointer; user-select: none; }
+.card-head.collapsed { border-bottom: none; border-radius: var(--radius); }
+.card-head-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.card-head h2 { font-size: 1.05rem; font-weight: 700; color: var(--text); }
+.card-desc { font-size: 0.78rem; color: var(--muted); }
+.card-head-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.card-body { padding: 18px; }
+.card-body.hidden { display: none; }
+
+/* Pre-Analytical Popover */
+.pa-info-wrap { position: relative; display: inline-flex; align-items: center; }
+.pa-info-btn {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 999px; padding: 3px 9px; font-size: 0.74rem; font-weight: 600;
+  cursor: pointer; color: var(--label); display: inline-flex; align-items: center; gap: 4px;
+}
+.pa-info-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.pa-popover {
+  display: none; position: absolute; top: calc(100% + 8px); left: 0; z-index: 300;
+  width: min(360px, 88vw); background: var(--surface); border: 1px solid var(--border-strong);
+  border-radius: var(--radius); padding: 14px; box-shadow: 0 12px 30px rgba(0,0,0,0.18);
+  text-align: left;
+}
+.pa-popover.open { display: block; animation: fadeIn 0.18s; }
+.pa-popover-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.pa-popover-head strong { font-size: 0.85rem; color: var(--accent); }
+.pa-popover-close { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 1rem; padding: 0 4px; }
+.pa-pop-row { font-size: 0.78rem; margin-bottom: 6px; color: var(--text); }
+.pa-pop-row span.pl { color: var(--muted); font-weight: 600; margin-right: 4px; }
+
+/* Preset Bar */
+.preset-bar {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px dashed var(--border);
+}
+.preset-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-right: 4px; }
+
+/* Inputs & Inline Unit Toggle */
+.input-grid { display: grid; grid-template-columns: repeat(1, 1fr); gap: 12px; }
+@media(min-width: 600px) { .input-grid { grid-template-columns: repeat(2, 1fr); } }
+@media(min-width: 900px) { .input-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; } }
+
+.field { display: flex; flex-direction: column; gap: 4px; position: relative; }
+.field-label-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.field label { font-size: 0.8rem; color: var(--label); font-weight: 600; }
+.req-star { color: var(--required); margin-right: 2px; }
+
+.input-unit-group {
+  display: flex; align-items: stretch;
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--surface); overflow: hidden; transition: 0.15s;
+}
+.input-unit-group:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.18); }
+.input-unit-group.required-group { border-left: 3px solid var(--required); }
+.input-unit-group.error-group { border-color: var(--danger) !important; background: var(--danger-bg); border-left: 3px solid var(--danger); }
+.input-unit-group input {
+  border: none; background: transparent; color: var(--text);
+  font-size: 0.95rem; padding: 8px 10px; outline: none; width: 100%; min-width: 0;
+  font-family: inherit;
+}
+.unit-toggle-btn {
+  flex: 0 0 auto; border: none; border-left: 1px solid var(--border);
+  background: var(--surface2); color: var(--accent);
+  padding: 0 9px; font-size: 0.72rem; font-weight: 700;
+  cursor: pointer; white-space: nowrap; transition: 0.15s;
+  display: inline-flex; align-items: center; gap: 3px;
+}
+.unit-toggle-btn:hover { background: var(--accent-soft); }
+.unit-toggle-btn.si-active { background: var(--purple-bg); color: var(--purple); }
+.unit-static {
+  flex: 0 0 auto; border-left: 1px solid var(--border);
+  background: var(--surface2); color: var(--muted);
+  padding: 0 9px; font-size: 0.72rem; font-weight: 600;
+  display: inline-flex; align-items: center; white-space: nowrap;
+}
+.inline-error-text { display: none; color: var(--danger); font-size: 0.72rem; font-weight: 600; }
+.inline-helper-text { color: var(--muted); font-size: 0.7rem; }
+
+.section-divider {
+  font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;
+  color: var(--accent); padding: 10px 0 6px; margin-top: 8px;
+  border-bottom: 1px solid var(--border); margin-bottom: 12px;
+}
+.section-divider:first-child { margin-top: 0; padding-top: 0; }
+
+.adv-toggle {
+  background: var(--surface2); color: var(--label); border: 1px solid var(--border);
+  padding: 8px 14px; border-radius: var(--radius-sm); font-weight: 600; font-size: 0.8rem;
+  cursor: pointer; width: 100%; margin: 14px 0 8px; text-align: left;
+}
+.adv-toggle:hover { border-color: var(--accent); color: var(--accent); }
+.adv-container { display: none; padding: 14px; background: var(--surface2); border: 1px dashed var(--border-strong); border-radius: var(--radius-sm); margin-bottom: 10px; }
+.adv-container.visible { display: block; animation: fadeIn 0.2s; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Alerts & Banners */
+.alert-stack { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.banner {
+  padding: 12px 16px; border-radius: var(--radius-sm);
+  font-size: 0.84rem; line-height: 1.45; border: 1px solid transparent;
+}
+.banner.panic {
+  background: var(--danger); color: #fff; font-weight: 600;
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.28);
+}
+.banner.plausibility {
+  background: var(--warn-bg); border-color: var(--warn); color: var(--text);
+}
+.banner.hemolysis {
+  background: #7f1d1d; color: #fef2f2; border-color: #ef4444; font-weight: 600;
+}
+.banner.error {
+  background: var(--danger-bg); border-color: var(--danger); color: var(--danger); font-weight: 600;
+}
+.banner.info {
+  background: var(--info-bg); border-color: var(--info); color: var(--text);
+}
+.banner-title { font-weight: 700; margin-bottom: 3px; display: flex; align-items: center; gap: 6px; }
+
+/* Results Table & Mobile Card-Row Layout */
+.results-box {
+  margin-top: 16px; border: 1px solid var(--border); border-radius: var(--radius);
+  overflow: hidden; background: var(--surface);
+}
+.results-head {
+  padding: 12px 16px; background: var(--surface2); border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+}
+.results-head h3 { font-size: 0.92rem; font-weight: 700; }
+table.res-table { width: 100%; border-collapse: collapse; text-align: left; }
+table.res-table th {
+  font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em;
+  color: var(--muted); padding: 10px 12px; border-bottom: 2px solid var(--border);
+  background: var(--surface2);
+}
+table.res-table td {
+  padding: 10px 12px; font-size: 0.85rem; border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+tr.group-row td {
+  background: var(--surface2); font-size: 0.7rem; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent); padding: 7px 12px;
+}
+.pval { font-weight: 700; font-size: 0.92rem; }
+.pval.high, .pval.critical { color: var(--danger); }
+.pval.low { color: var(--warn); }
+.pval.normal { color: var(--text); }
+
+.gauge-container { width: 84px; height: 5px; background: var(--border); border-radius: 3px; position: relative; margin-top: 4px; overflow: hidden; }
+.gauge-marker { position: absolute; height: 100%; width: 5px; background: var(--success); border-radius: 2px; transform: translateX(-50%); }
+.gauge-marker.high, .gauge-marker.critical { background: var(--danger); }
+.gauge-marker.low { background: var(--warn); }
+
+.flag { display: inline-block; padding: 3px 7px; border-radius: 4px; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; white-space: nowrap; }
+.flag.normal { background: var(--success-bg); color: var(--success); }
+.flag.high, .flag.critical, .flag.reject { background: var(--danger-bg); color: var(--danger); }
+.flag.low, .flag.warning { background: var(--warn-bg); color: var(--warn); }
+.flag.info { background: var(--info-bg); color: var(--info); }
+
+.conf-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 0.7rem; font-weight: 600; padding: 3px 7px; border-radius: 999px;
+  white-space: nowrap;
+}
+.conf-badge.high-conf { background: var(--success-bg); color: var(--success); }
+.conf-badge.med-conf { background: var(--warn-bg); color: var(--warn); }
+.conf-badge.low-conf { background: var(--danger-bg); color: var(--danger); }
+
+/* Mobile Card-Row Layout (replaces hiding column 4!) */
+@media(max-width: 640px) {
+  table.res-table thead { display: none; }
+  table.res-table, table.res-table tbody, table.res-table tr, table.res-table td { display: block; width: 100%; }
+  table.res-table tr:not(.group-row) {
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    margin: 8px; width: calc(100% - 16px); padding: 8px 10px;
+    background: var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  table.res-table tr:not(.group-row) td {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 5px 0; border-bottom: 1px dashed var(--border); text-align: right;
+  }
+  table.res-table tr:not(.group-row) td:last-child { border-bottom: none; }
+  table.res-table tr:not(.group-row) td::before {
+    content: attr(data-label);
+    font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+    color: var(--muted); text-align: left; flex-shrink: 0;
+  }
+  .gauge-container { margin-left: auto; }
+}
+
+/* Second-Opinion Competing Formulas Drawer */
+.second-opinion {
+  margin-top: 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+  background: var(--surface2); overflow: hidden;
+}
+.so-head {
+  padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  cursor: pointer; font-weight: 700; font-size: 0.82rem; color: var(--text);
+  background: var(--surface3);
+}
+.so-head:hover { color: var(--accent); }
+.so-disagree-pill {
+  font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+  background: var(--warn-bg); color: var(--warn);
+}
+.so-agree-pill {
+  font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+  background: var(--success-bg); color: var(--success);
+}
+.so-body { padding: 12px 14px; display: block; }
+.so-body.collapsed { display: none; }
+.so-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.so-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+.so-card.highlight { border-color: var(--warn); background: var(--warn-bg); }
+.so-card.primary { border-color: var(--accent); }
+.so-card-name { font-size: 0.74rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+.so-card-val { font-size: 1.12rem; font-weight: 800; margin: 3px 0; color: var(--text); }
+.so-card-note { font-size: 0.74rem; color: var(--label); }
+.consensus-bar {
+  margin-top: 10px; padding: 8px 12px; border-radius: var(--radius-sm);
+  background: var(--surface); border-left: 3px solid var(--accent); font-size: 0.8rem; font-weight: 600;
+}
+
+/* Plugged-In Arithmetic Audit Trail */
+.formula-section { padding: 12px 16px; background: var(--surface); border-top: 1px solid var(--border); }
+.formula-toggle {
+  background: transparent; border: none; color: var(--accent);
+  font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+  font-size: 0.82rem; padding: 2px 0;
+}
+.formula-content {
+  display: none; padding: 12px 14px; background: var(--surface2);
+  border-radius: var(--radius-sm); margin-top: 10px; font-size: 0.8rem;
+  border: 1px dashed var(--border-strong);
+}
+.formula-content.visible { display: block; animation: fadeIn 0.2s; }
+.audit-item {
+  padding: 7px 0; border-bottom: 1px solid var(--border);
+}
+.audit-item:last-child { border-bottom: none; padding-bottom: 0; }
+.audit-title { font-weight: 700; color: var(--text); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+.audit-cite { font-size: 0.68rem; font-weight: 600; color: var(--purple); background: var(--purple-bg); padding: 1px 7px; border-radius: 999px; }
+.audit-math { font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; color: var(--accent); margin-top: 3px; word-break: break-word; }
+
+/* Sticky Bottom Bar */
+.sticky-bottom {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: var(--surface); padding: 10px 16px;
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -4px 12px rgba(0,0,0,0.06);
+  display: flex; gap: 10px; z-index: 200; justify-content: center;
+}
+.calc-btn, .act-btn {
+  padding: 10px 16px; font-weight: 700; border-radius: var(--radius-sm);
+  cursor: pointer; border: none; font-size: 0.86rem; flex: 1; max-width: 240px;
+}
+.calc-btn { background: var(--accent); color: #fff; }
+.calc-btn:hover { background: var(--accent-hover); }
+.act-btn { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+.act-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Utility tabs (Converter, Pre-Analytical, QC, PDF Import) */
+.conv-row { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; margin-bottom: 10px; }
+.conv-row input {
+  width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--surface); color: var(--text); font-size: 0.92rem;
+}
+.conv-note { font-size: 0.72rem; color: var(--muted); margin-top: -6px; margin-bottom: 10px; }
+
+.pre-anal-search {
+  width: 100%; padding: 10px 12px; font-size: 0.95rem;
+  border: 2px solid var(--accent); border-radius: var(--radius-sm);
+  font-family: inherit; background: var(--surface); color: var(--text);
+}
+.pa-hint { font-size: 0.74rem; color: var(--muted); margin: 6px 0 14px; }
+.tube-badge { display: inline-block; padding: 3px 9px; border-radius: 12px; font-size: 0.72rem; font-weight: 700; color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,0.35); }
+.tube-icon { display: inline-block; width: 11px; height: 18px; border-radius: 2px 2px 5px 5px; vertical-align: middle; margin-right: 6px; border: 1px solid rgba(0,0,0,0.25); }
+.pa-noresult { padding: 18px; text-align: center; color: var(--muted); background: var(--surface2); border-radius: var(--radius-sm); margin-top: 10px; display: none; }
+.pa-chip { display: inline-block; background: var(--surface); border: 1px solid var(--border); padding: 4px 10px; border-radius: 14px; margin: 3px; cursor: pointer; font-size: 0.78rem; color: var(--text); }
+.pa-chip:hover { border-color: var(--accent); color: var(--accent); }
+.pa-detail-card { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 16px; margin-top: 10px; }
+.pa-detail-card h3 { color: var(--accent); margin-bottom: 12px; display: flex; align-items: center; font-size: 1rem; }
+.pa-detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.pa-detail-item .pdl { font-size: 0.68rem; text-transform: uppercase; color: var(--muted); font-weight: 700; margin-bottom: 2px; }
+.pa-detail-item .pdv { font-size: 0.86rem; }
+.pa-back { background: none; border: none; color: var(--accent); font-weight: 600; cursor: pointer; font-size: 0.82rem; margin-top: 12px; padding: 0; }
+.pa-item { cursor: pointer; }
+.pa-item:hover td { background: var(--surface2); }
+
+.summary { padding: 14px 18px; background: var(--surface2); display: flex; gap: 22px; flex-wrap: wrap; border-bottom: 1px solid var(--border); }
+.sum-item .sv { font-size: 1.15rem; font-weight: 800; }
+.sum-item .sl { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; display: block; }
+.canvas-wrapper { width: 100%; overflow-x: auto; background: var(--surface); border-bottom: 1px solid var(--border); padding: 14px 0; }
+canvas { display: block; margin: 0 auto; max-width: 100%; background: var(--surface); }
+
+.dropzone {
+  border: 2px dashed var(--border-strong); border-radius: var(--radius);
+  padding: 28px 16px; text-align: center; cursor: pointer; color: var(--muted); font-weight: 600;
+}
+.dropzone.drag { border-color: var(--accent); color: var(--accent); background: var(--info-bg); }
+.pdf-status { margin-top: 12px; font-size: 0.84rem; color: var(--label); font-weight: 500; }
+.push-select { padding: 8px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 0.86rem; flex: 1; min-width: 160px; }
+.pdf-paste { width: 100%; margin-top: 10px; padding: 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface2); color: var(--text); font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; }
+
+/* Toast */
+.toast {
+  position: fixed; top: 68px; right: 18px; z-index: 400;
+  background: var(--text); color: var(--surface);
+  padding: 10px 16px; border-radius: var(--radius-sm); font-size: 0.82rem; font-weight: 600;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.22); opacity: 0; pointer-events: none; transition: opacity 0.25s;
+}
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand-wrap">
+    <div class="logo">Diag<span>Calc</span> Pro</div>
+    <span class="version-pill">Made by Rahul</span>
+  </div>
+  <div class="header-actions">
+    <span class="live-pill"><span class="live-dot"></span>Live</span>
+    <button class="theme-btn" id="theme-toggle-btn" onclick="toggleTheme()">🌙 Dark</button>
+  </div>
+</header>
+
+<div class="toast" id="toast"></div>
+
+<div class="wrap">
+  <div class="tabs-container">
+    <div class="tabs" id="main-tabs">
+      <button class="tab omni-tab active" data-id="omni" onclick="switchView('omni', this)">⚡ Omni-Workbench<small>All Panels Live</small></button>
+      <button class="tab" data-id="cbc" onclick="switchView('cbc', this)">CBC<small>Blood Count</small></button>
+      <button class="tab" data-id="lft" onclick="switchView('lft', this)">LFT<small>Liver</small></button>
+      <button class="tab" data-id="rft" onclick="switchView('rft', this)">Biochem/RFT<small>Renal & Lytes</small></button>
+      <button class="tab" data-id="lipid" onclick="switchView('lipid', this)">Lipid<small>Profile</small></button>
+      <button class="tab" data-id="diab" onclick="switchView('diab', this)">Diabetic<small>Metabolic</small></button>
+      <button class="tab" data-id="urine" onclick="switchView('urine', this)">Urine<small>UACR & PCR</small></button>
+      <button class="tab" data-id="coag" onclick="switchView('coag', this)">Coag<small>PT / APTT</small></button>
+      <button class="tab" data-id="iron" onclick="switchView('iron', this)">Iron<small>Studies</small></button>
+      <button class="tab util-tab" data-id="reagent" onclick="switchView('reagent', this)">Reagents<small>C1V1 & Dilute</small></button>
+      <button class="tab util-tab" data-id="converter" onclick="switchView('converter', this)">Converter<small>Units ↔ SI</small></button>
+      <button class="tab util-tab" data-id="preanal" onclick="switchView('preanal', this)">Pre-Analytical<small>Tubes & SOP</small></button>
+      <button class="tab util-tab" data-id="qc" onclick="switchView('qc', this)">QC Tracker<small>Westgard</small></button>
+      <button class="tab util-tab" data-id="pdfimport" onclick="switchView('pdfimport', this)">PDF Import<small>Analyzer Parser</small></button>
+    </div>
+  </div>
+
+  <!-- Shared Patient Demographics Bar (persisted across all clinical panels) -->
+  <div class="patient-bar" id="global-patient-bar">
+    <div class="patient-bar-title">
+      <span>👤 Patient Demographics (Shared Across All Panels)</span>
+      <span id="peds-indicator"></span>
+    </div>
+    <div class="pat-field">
+      <label for="g_gender">Sex / Reference Profile</label>
+      <select id="g_gender" onchange="onPatientChange()">
+        <option value="male">Male (Adult)</option>
+        <option value="female">Female (Adult)</option>
+        <option value="child">Child (&lt;12 yrs — Pediatric)</option>
+      </select>
+    </div>
+    <div class="pat-field">
+      <label for="g_age">Age (Years)</label>
+      <input type="number" id="g_age" inputmode="numeric" min="0" max="120" placeholder="e.g. 42 (auto-peds <12)" oninput="onPatientChange()"/>
+      <span class="inline-error-text" id="err_g_age"></span>
+    </div>
+    <div class="pat-field">
+      <label for="g_weight">Weight (kg) <span style="font-weight:400;color:var(--muted);">(for Cockcroft-Gault)</span></label>
+      <input type="number" id="g_weight" inputmode="decimal" min="1" max="300" placeholder="e.g. 70" oninput="onPatientChange()"/>
+    </div>
+  </div>
+
+  <!-- Cross-Panel Plausibility / Hemolysis Banner -->
+  <div id="cross-panel-alerts" class="alert-stack"></div>
+
+  <!-- Clinical Panels Mount (Omni-Workbench OR Single Clinical Panel) -->
+  <div id="clinical-mount"></div>
+
+  <!-- Utility: QC Tracker -->
+  <div class="card" id="qc-card" style="display:none;">
+    <div class="card-head">
+      <div><h2>Quality Control (QC) Tracker</h2><div class="card-desc">Evaluate a control run against Westgard multi-rules (1-3s, 2-2s, R-4s, 4-1s, 10x).</div></div>
+      <button class="mini-btn preset-btn" onclick="loadQCPreset()">Load Sample Run</button>
+    </div>
+    <div class="card-body">
+      <div class="input-grid">
+        <div class="field"><label>Target Mean (Optional)</label><div class="input-unit-group"><input type="number" id="qc_mean" inputmode="decimal" placeholder="Auto-calculate" oninput="scheduleQC()"></div></div>
+        <div class="field"><label>Target 1SD (Optional)</label><div class="input-unit-group"><input type="number" id="qc_sd" inputmode="decimal" placeholder="Auto-calculate" oninput="scheduleQC()"></div></div>
+        <div class="field" style="grid-column: 1 / -1;"><label><span class="req-star">★</span>QC Data Points (comma-separated)</label><textarea id="qc_data" rows="3" class="pdf-paste" style="margin-top:0;" placeholder="e.g. 98, 101, 99, 102, 97, 106, 108" oninput="scheduleQC()"></textarea></div>
+      </div>
+      <div class="banner error" id="qc-error" style="display:none; margin-top:12px;"></div>
+      <div id="qc-results-wrap" style="display:none; margin-top:16px;" class="results-box">
+        <div class="results-head"><h3>Levey-Jennings Chart &amp; Westgard Multi-Rule Analysis</h3></div>
+        <div class="summary" id="qc-summary"></div>
+        <div class="canvas-wrapper"><canvas id="ljChart" width="820" height="330"></canvas></div>
+        <table class="res-table"><thead><tr><th>Run #</th><th>Value</th><th>Z-Score</th><th>Status</th></tr></thead><tbody id="qc-res-body"></tbody></table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Utility: Unit Converter -->
+  <div class="card" id="conv-card" style="display:none;">
+    <div class="card-head"><div><h2>Bi-Directional Unit Converter</h2><div class="card-desc">Convert between Conventional and SI Units (note: every analyte input also has its own inline unit toggle).</div></div></div>
+    <div class="card-body" id="conv-body"></div>
+  </div>
+
+  <!-- Utility: Pre-Analytical Guide -->
+  <div class="card" id="preanal-card" style="display:none;">
+    <div class="card-head"><div><h2>Pre-Analytical Guide</h2><div class="card-desc">Sample collection requirements, tube colors, fasting rules, stability, and rejection criteria.</div></div></div>
+    <div class="card-body">
+      <input type="text" class="pre-anal-search" id="pa-search" placeholder="Search test, abbreviation (FBS, KFT, CBC), or tube color (purple, gold)…" oninput="filterPA()" autocomplete="off">
+      <div class="pa-hint">Tip: You can also click the 🧪 Pre-Analytical button on any clinical panel header for an instant inline popover.</div>
+      <div id="pa-noresult" class="pa-noresult"></div>
+      <div id="pa-detail"></div>
+      <div id="pa-table-wrap" style="overflow-x:auto; display:none;">
+        <table class="res-table" id="pa-table">
+          <thead><tr><th>Test</th><th>Tube</th><th>Vol</th><th>TAT</th></tr></thead>
+          <tbody id="pa-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Utility: Analyzer PDF Import -->
+  <div class="card" id="pdfimport-card" style="display:none;">
+    <div class="card-head">
+      <div><h2>Analyzer PDF &amp; Text Report Parser</h2><div class="card-desc">Extracts the first numeric value after each analyte name (ignoring reference ranges), maps Albumin to both LFT &amp; RFT, and parses Patient Age/Sex headers.</div></div>
+      <button class="mini-btn preset-btn" onclick="loadSampleReportText()">Load Sample Report</button>
+    </div>
+    <div class="card-body">
+      <div class="dropzone" id="pdf-drop" onclick="document.getElementById('pdf-file').click()">
+        📄 Tap or drag-and-drop analyzer PDF report
+        <input type="file" id="pdf-file" accept="application/pdf" style="display:none" onchange="handlePdfFile(this.files[0])">
+      </div>
+      <div style="margin-top:12px;">
+        <label style="font-size:0.78rem; font-weight:600; color:var(--label);">Or paste raw analyzer text directly to parse:</label>
+        <textarea id="pdf-raw-text" class="pdf-paste" rows="5" placeholder="Patient: Jane Doe | Age/Sex: 46 Yrs / Female&#10;Hemoglobin        11.2 g/dL       12.0 - 15.5&#10;Albumin           3.1 g/dL        3.5 - 5.0&#10;Serum Creatinine  1.6 mg/dL       0.5 - 1.1"></textarea>
+        <button class="mini-btn" style="margin-top:8px;" onclick="parsePastedText()">🔍 Parse Pasted Text</button>
+      </div>
+      <div class="pdf-status" id="pdf-status"></div>
+      <div id="pdf-extract-wrap" style="display:none; margin-top:16px;">
+        <div id="pdf-demo-banner" class="banner info" style="display:none; margin-bottom:12px;"></div>
+        <h4 style="margin-bottom:8px; font-size:0.9rem;">Detected Values <span style="font-weight:400;color:var(--muted);font-size:0.78rem;">— verify against the original report before applying</span></h4>
+        <table class="res-table"><thead><tr><th>Detected Label</th><th>Value</th><th>Mapped Target(s)</th></tr></thead><tbody id="pdf-extract-body"></tbody></table>
+        <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+          <label style="font-size:0.82rem; font-weight:600;">Apply to:</label>
+          <select class="push-select" id="pdf-target-test"></select>
+          <button class="calc-btn" style="max-width:220px;" onclick="pushPdfToCalculator()">⚡ Apply Values</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Sticky Bottom Action Bar -->
+<div class="sticky-bottom">
+  <button class="act-btn" id="btn-reset" onclick="resetCurrentScope()">↺ Reset</button>
+  <button class="calc-btn" id="btn-calc" onclick="forceCalculateAndScroll()">⚡ Recalculate / Results</button>
+  <button class="act-btn" id="btn-copy" onclick="exportWordReport()">📋 Export MS Word</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+if (window.pdfjsLib) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
+
+// ============================================================
+// MARTIN-HOPKINS 180-CELL ADJUSTABLE FACTOR TABLE (JAMA 2013)
+// Rows: TG strata (mg/dL); Cols: Non-HDL strata (<100, 100-129, 130-159, 160-189, 190-219, >=220)
+// ============================================================
+const MH_TABLE = [
+  { max: 49,    f: [3.5, 3.4, 3.3, 3.3, 3.2, 3.1] },
+  { max: 56,    f: [4.0, 3.9, 3.7, 3.6, 3.6, 3.4] },
+  { max: 61,    f: [4.3, 4.1, 4.0, 3.9, 3.8, 3.6] },
+  { max: 66,    f: [4.5, 4.3, 4.1, 4.0, 3.9, 3.9] },
+  { max: 71,    f: [4.7, 4.4, 4.3, 4.2, 4.1, 3.9] },
+  { max: 75,    f: [4.8, 4.6, 4.4, 4.2, 4.2, 4.1] },
+  { max: 79,    f: [4.9, 4.6, 4.5, 4.3, 4.3, 4.2] },
+  { max: 83,    f: [5.0, 4.8, 4.6, 4.4, 4.3, 4.2] },
+  { max: 87,    f: [5.1, 4.8, 4.6, 4.5, 4.4, 4.3] },
+  { max: 92,    f: [5.2, 4.9, 4.7, 4.6, 4.4, 4.3] },
+  { max: 96,    f: [5.3, 5.0, 4.8, 4.7, 4.5, 4.4] },
+  { max: 100,   f: [5.4, 5.1, 4.8, 4.7, 4.5, 4.3] },
+  { max: 105,   f: [5.5, 5.2, 5.0, 4.7, 4.6, 4.5] },
+  { max: 110,   f: [5.6, 5.3, 5.0, 4.8, 4.6, 4.5] },
+  { max: 115,   f: [5.7, 5.4, 5.1, 4.9, 4.7, 4.5] },
+  { max: 120,   f: [5.8, 5.5, 5.2, 5.0, 4.8, 4.6] },
+  { max: 126,   f: [6.0, 5.5, 5.3, 5.0, 4.8, 4.6] },
+  { max: 132,   f: [6.1, 5.7, 5.3, 5.1, 4.9, 4.7] },
+  { max: 138,   f: [6.2, 5.8, 5.4, 5.2, 5.0, 4.7] },
+  { max: 146,   f: [6.3, 5.9, 5.6, 5.3, 5.0, 4.8] },
+  { max: 154,   f: [6.5, 6.0, 5.7, 5.4, 5.1, 4.8] },
+  { max: 163,   f: [6.7, 6.2, 5.8, 5.4, 5.2, 4.9] },
+  { max: 173,   f: [6.8, 6.3, 5.9, 5.5, 5.3, 5.0] },
+  { max: 185,   f: [7.0, 6.5, 6.0, 5.7, 5.4, 5.1] },
+  { max: 201,   f: [7.3, 6.7, 6.2, 5.8, 5.5, 5.2] },
+  { max: 220,   f: [7.6, 6.9, 6.4, 6.0, 5.6, 5.3] },
+  { max: 247,   f: [8.0, 7.2, 6.6, 6.2, 5.9, 5.4] },
+  { max: 292,   f: [8.5, 7.6, 7.0, 6.5, 6.1, 5.6] },
+  { max: 399,   f: [9.5, 8.3, 7.5, 7.0, 6.5, 5.9] },
+  { max: 13975, f: [11.9, 10.0, 8.8, 8.1, 7.5, 6.7] }
+];
+
+function getMartinHopkinsFactor(tg, nonHdl) {
+  let col = 5;
+  if (nonHdl < 100) col = 0;
+  else if (nonHdl < 130) col = 1;
+  else if (nonHdl < 160) col = 2;
+  else if (nonHdl < 190) col = 3;
+  else if (nonHdl < 220) col = 4;
+  for (let i = 0; i < MH_TABLE.length; i++) {
+    if (tg <= MH_TABLE[i].max) return MH_TABLE[i].f[col];
+  }
+  return MH_TABLE[MH_TABLE.length - 1].f[col];
+}
+
+function getCKDStage(val) {
+  if (val === null || val === undefined || isNaN(val)) return null;
+  if (val >= 90) return 'G1 (Normal)';
+  if (val >= 60) return 'G2 (Mild)';
+  if (val >= 45) return 'G3a (Mild–Mod)';
+  if (val >= 30) return 'G3b (Mod–Severe)';
+  if (val >= 15) return 'G4 (Severe)';
+  return 'G5 (Failure)';
+}
+function getCKDStageCode(val) {
+  if (val === null || isNaN(val)) return null;
+  if (val >= 90) return 'G1';
+  if (val >= 60) return 'G2';
+  if (val >= 45) return 'G3a';
+  if (val >= 30) return 'G3b';
+  if (val >= 15) return 'G4';
+  return 'G5';
+}
+function getLDLCategory(ldl) {
+  if (ldl === null || isNaN(ldl)) return null;
+  if (ldl < 70) return 'Very Low (<70)';
+  if (ldl < 100) return 'Optimal (<100)';
+  if (ldl < 130) return 'Near Optimal (100–129)';
+  if (ldl < 160) return 'Borderline High (130–159)';
+  if (ldl < 190) return 'High (160–189)';
+  return 'Very High (≥190)';
+}
+
+// ============================================================
+// INLINE UNIT CONVERSION METADATA (Conventional -> SI factor)
+// ============================================================
+const UNIT_SPECS = {
+  hb:      { conv: 'g/dL',  si: 'g/L',     factor: 10,     decConv: 1, decSi: 0 },
+  creat:   { conv: 'mg/dL', si: 'µmol/L',  factor: 88.4,   decConv: 2, decSi: 1 },
+  urea:    { conv: 'mg/dL', si: 'mmol/L',  factor: 0.1665, decConv: 1, decSi: 2 },
+  bun:     { conv: 'mg/dL', si: 'mmol/L',  factor: 0.357,  decConv: 1, decSi: 2 },
+  uricac:  { conv: 'mg/dL', si: 'µmol/L',  factor: 59.48,  decConv: 1, decSi: 0 },
+  ca:      { conv: 'mg/dL', si: 'mmol/L',  factor: 0.25,   decConv: 2, decSi: 2 },
+  alb:     { conv: 'g/dL',  si: 'g/L',     factor: 10,     decConv: 1, decSi: 0 },
+  lalb:    { conv: 'g/dL',  si: 'g/L',     factor: 10,     decConv: 1, decSi: 0 },
+  tp:      { conv: 'g/dL',  si: 'g/L',     factor: 10,     decConv: 1, decSi: 0 },
+  tbil:    { conv: 'mg/dL', si: 'µmol/L',  factor: 17.1,   decConv: 2, decSi: 1 },
+  dbil:    { conv: 'mg/dL', si: 'µmol/L',  factor: 17.1,   decConv: 2, decSi: 1 },
+  tc:      { conv: 'mg/dL', si: 'mmol/L',  factor: 0.0259, decConv: 1, decSi: 2 },
+  hdl:     { conv: 'mg/dL', si: 'mmol/L',  factor: 0.0259, decConv: 1, decSi: 2 },
+  tg:      { conv: 'mg/dL', si: 'mmol/L',  factor: 0.0113, decConv: 1, decSi: 2 },
+  glu:     { conv: 'mg/dL', si: 'mmol/L',  factor: 0.0555, decConv: 1, decSi: 2 },
+  fe:      { conv: 'µg/dL', si: 'µmol/L',  factor: 0.179,  decConv: 1, decSi: 1 },
+  tibc:    { conv: 'µg/dL', si: 'µmol/L',  factor: 0.179,  decConv: 1, decSi: 1 },
+  u_creat: { conv: 'mg/dL', si: 'mmol/L',  factor: 0.0884, decConv: 1, decSi: 2 },
+  u_prot:  { conv: 'mg/dL', si: 'mg/L',    factor: 10,     decConv: 1, decSi: 0 }
+};
+
+// ============================================================
+// PRE-ANALYTICAL PANEL POPOVER SUMMARIES
+// ============================================================
+const PANEL_PREANAL = {
+  cbc:   { tube: 'Lavender (EDTA)', hex: '#a855f7', vol: '2 mL (fill to line)', fasting: 'Not required', stability: '24h at RT, 72h at 2–8°C', reject: 'Clotted sample, underfilled tube (EDTA excess shrinks RBCs), hemolysis' },
+  lft:   { tube: 'Gold / Yellow (SST-Gel)', hex: '#eab308', vol: '3–5 mL', fasting: 'Fasting preferred (8–12h)', stability: 'Protect Bilirubin from light; 24h RT, 5d at 2–8°C', reject: 'Hemolyzed (falsely elevates AST/ALT/LDH), lipemic, light-exposed Bilirubin' },
+  rft:   { tube: 'Gold (SST) / Green (Heparin for STAT Lytes)', hex: '#22c55e', vol: '3–5 mL', fasting: 'Fasting preferred', stability: 'Separate serum/plasma promptly (<1h for K⁺)', reject: 'Hemolysis (falsely elevates K⁺, Mg, Phos), prolonged tourniquet, delayed centrifugation' },
+  lipid: { tube: 'Gold / Yellow (SST-Gel)', hex: '#eab308', vol: '3–5 mL', fasting: '9–12h fasting required for TG & Friedewald LDL', stability: '24h at RT, 5d at 2–8°C', reject: 'Non-fasting sample (elevates TG), gross hemolysis' },
+  diab:  { tube: 'Grey (Fluoride/Oxalate) + Lavender (HbA1c)', hex: '#94a3b8', vol: '2 mL each', fasting: '8–12h fasting for FBS/Insulin; none for HbA1c', stability: 'Glucose 24h at 2–8°C; HbA1c 7d at 2–8°C', reject: 'Wrong tube for glucose (glycolysis ~5–7%/hr without NaF), hemolysis' },
+  urine: { tube: 'Clean Urine Container (Spot / Early Morning)', hex: '#f59e0b', vol: '10–20 mL midstream', fasting: 'Early morning first-void preferred', stability: '2h at RT, 7d at 2–8°C', reject: 'Visible blood/menstrual contamination, heavy bacteriuria, delayed >2h unrefrigerated' },
+  coag:  { tube: 'Light Blue (3.2% Sodium Citrate)', hex: '#38bdf8', vol: '1.8 mL (exact 9:1 blood:citrate ratio)', fasting: 'Not required', stability: 'PT: 24h RT; APTT: 4h RT unspun', reject: 'Under/overfilled (>±10% alters ratio), clotted, hemolyzed, heparin line contamination' },
+  iron:  { tube: 'Gold / Yellow (SST-Gel)', hex: '#eab308', vol: '3–5 mL', fasting: 'Morning fasting required (strong diurnal variation)', stability: 'Separate within 2h; 7d at 2–8°C', reject: 'Hemolyzed sample (releases intracellular iron), recent iron supplement dose' },
+  reagent: { tube: 'Calibrated Volumetric Glassware / Micropipettes', hex: '#64748b', vol: 'Verify pipette calibration', fasting: 'N/A', stability: 'Label working reagent with prep date & expiry', reject: 'Turbid stock, expired buffer, uncalibrated pipette' }
+};
+
+// ============================================================
+// PANEL SAMPLE PRESETS (One-Tap Clinical Scenarios)
+// ============================================================
+const PANEL_PRESETS = {
+  cbc: [
+    { name: 'Normal Adult', pat: { gender: 'male', age: 35 }, vals: { hb: 14.8, rbc: 4.9, hct: 44.2, wbc: 6.8, neut: 58, lymph: 32, mono: 6, eos: 3, baso: 1, plt: 245, rdwcv: 12.8, mpv: 9.4 } },
+    { name: 'IDA (Microcytic)', pat: { gender: 'female', age: 29 }, vals: { hb: 9.2, rbc: 4.1, hct: 29.0, wbc: 6.5, neut: 60, lymph: 31, mono: 6, eos: 2, baso: 1, plt: 430, rdwcv: 17.8, mpv: 8.8 } },
+    { name: 'Thalassemia Trait', pat: { gender: 'male', age: 26 }, vals: { hb: 11.4, rbc: 5.9, hct: 36.2, wbc: 7.2, neut: 55, lymph: 35, mono: 6, eos: 3, baso: 1, plt: 260, rdwcv: 13.1, mpv: 9.2 } },
+    { name: 'Pediatric (7y) + Cold Agglutinin', pat: { gender: 'female', age: 7 }, vals: { hb: 11.8, rbc: 3.1, hct: 30.0, wbc: 8.4, neut: 48, lymph: 42, mono: 6, eos: 3, baso: 1, plt: 290, rdwcv: 13.5, mpv: 9.1 } }
+  ],
+  lft: [
+    { name: 'Normal LFT', vals: { tbil: 0.8, dbil: 0.2, ast: 24, alt: 28, alp: 82, ggt: 22, tp: 7.2, lalb: 4.3 } },
+    { name: 'Alcoholic Pattern', vals: { tbil: 3.4, dbil: 1.9, ast: 168, alt: 62, alp: 135, ggt: 210, tp: 6.1, lalb: 2.9 } },
+    { name: 'Hemolysis / High AST', vals: { tbil: 2.6, dbil: 0.4, ast: 95, alt: 24, alp: 78, ggt: 20, tp: 7.1, lalb: 4.1 } }
+  ],
+  rft: [
+    { name: 'Normal Renal', pat: { gender: 'male', age: 40, weight: 72 }, vals: { creat: 0.9, urea: 28, uricac: 5.4, sodium: 140, potass: 4.2, chlor: 102, hco3: 24, ca: 9.3, alb: 4.2 } },
+    { name: 'CKD G3b + Masked High AG', pat: { gender: 'female', age: 68, weight: 58 }, vals: { creat: 1.8, urea: 64, uricac: 7.6, sodium: 138, potass: 5.1, chlor: 104, hco3: 19, ca: 8.1, alb: 2.6 } },
+    { name: 'Suspected Hemolysis', pat: { gender: 'male', age: 52, weight: 75 }, vals: { creat: 1.0, urea: 30, sodium: 139, potass: 6.2, chlor: 103, hco3: 23, ca: 9.1, alb: 4.0, ldh: 420, hapto: 18 } }
+  ],
+  lipid: [
+    { name: 'Optimal Lipid', vals: { tc: 175, hdl: 56, tg: 95 } },
+    { name: 'High TG (260 — Caution)', vals: { tc: 235, hdl: 38, tg: 260 } },
+    { name: 'Severe TG (460 — Friedewald Invalid)', vals: { tc: 290, hdl: 34, tg: 460 } }
+  ],
+  diab: [
+    { name: 'Normal Glycemic', vals: { glu: 88, a1c: 5.2, ins: 6.5 } },
+    { name: 'Insulin Resistance + T2DM', vals: { glu: 162, a1c: 7.8, ins: 19.4 } }
+  ],
+  urine: [
+    { name: 'Normal Spot Urine', vals: { u_creat: 110, u_mca: 12, u_prot: 8 } },
+    { name: 'Proteinuria (PCR Check)', vals: { u_creat: 100, u_mca: 145, u_prot: 45 } }
+  ],
+  coag: [
+    { name: 'Normal Coag', vals: { pt_pat: 12.2, pt_ctrl: 12.0, isi: 1.05, aptt_pat: 31.0, aptt_ctrl: 30.0 } },
+    { name: 'Warfarin (Blank ISI Test)', vals: { pt_pat: 29.5, pt_ctrl: 12.0, isi: '', aptt_pat: 36.0, aptt_ctrl: 30.0 } },
+    { name: 'Critical Over-Anticoag', vals: { pt_pat: 58.0, pt_ctrl: 12.0, isi: 1.12, aptt_pat: 105.0, aptt_ctrl: 30.0 } }
+  ],
+  iron: [
+    { name: 'Female IDA', pat: { gender: 'female', age: 30 }, vals: { fe: 32, tibc: 440, ferr: 9 } },
+    { name: 'Iron Overload', pat: { gender: 'male', age: 54 }, vals: { fe: 215, tibc: 280, ferr: 540 } }
+  ],
+  reagent: [
+    { name: 'C1V1 + 1:10 Dilution', vals: { c1: 10, c2: 2, v2: 500, r1: 4, r2: 1, vol_ratio: 1000, dil_factor: 10, vol_dil: 500 } }
+  ]
+};
+
+// ============================================================
+// CLINICAL TEST DEFINITIONS
+// ============================================================
+const CLINICAL_IDS = ['cbc', 'lft', 'rft', 'lipid', 'diab', 'urine', 'coag', 'iron'];
+
+const TESTS = {
+  cbc: {
+    title: 'CBC — Complete Blood Count',
+    desc: 'Full indices, 5-part differential, ANC, pediatric auto-ranges, Rule of 3 & Microcytic consensus.',
+    sections: [
+      { label: 'RBC Series', advanced: false, fields: [
+        { id: 'hb',  label: 'Hemoglobin', unit: 'g/dL', ph: 'e.g. 13.5', req: true, max: 30 },
+        { id: 'rbc', label: 'RBC Count', unit: '×10⁶/µL', ph: 'e.g. 4.5', req: true, max: 15, nonZero: true },
+        { id: 'hct', label: 'Hematocrit / PCV', unit: '%', ph: 'e.g. 42', req: true, max: 80, nonZero: true }
+      ]},
+      { label: 'WBC & 5-Part Differential', advanced: false, fields: [
+        { id: 'wbc',   label: 'WBC (TLC)', unit: '×10³/µL', ph: 'e.g. 7.5', req: true, max: 300 },
+        { id: 'neut',  label: 'Neutrophils', unit: '%', ph: '60', req: false, max: 100 },
+        { id: 'lymph', label: 'Lymphocytes', unit: '%', ph: '30', req: false, max: 100 },
+        { id: 'mono',  label: 'Monocytes', unit: '%', ph: '6', req: false, max: 100 },
+        { id: 'eos',   label: 'Eosinophils', unit: '%', ph: '3', req: false, max: 100 },
+        { id: 'baso',  label: 'Basophils', unit: '%', ph: '1', req: false, max: 100 }
+      ]},
+      { label: 'Platelets & Advanced Indices', advanced: false, fields: [
+        { id: 'plt',   label: 'Platelet Count', unit: '×10³/µL', ph: '250', req: true, max: 3000 },
+        { id: 'rdwcv', label: 'RDW-CV', unit: '%', ph: '13.0', req: false, max: 40 },
+        { id: 'mpv',   label: 'MPV', unit: 'fL', ph: '9.5', req: false, max: 25 }
+      ]}
+    ],
+    refs: (g, age) => {
+      const c = g === 'child' || (age !== null && age < 12);
+      const m = g === 'male';
+      return {
+        isPeds: c,
+        hb: c ? [11.0, 14.0] : m ? [13.5, 17.5] : [12.0, 15.5],
+        rbc: c ? [3.8, 5.5] : m ? [4.5, 5.9] : [3.8, 5.2],
+        hct: c ? [34, 43] : m ? [41, 53] : [36, 46],
+        wbc: c ? [5.0, 14.5] : [4.0, 11.0],
+        neut: c ? [30, 60] : [40, 70],
+        lymph: c ? [30, 60] : [20, 40],
+        mono: [2, 8],
+        eos: [1, 4],
+        baso: [0, 1],
+        anc: [1.5, 7.5],
+        plt: [150, 400],
+        mcv: c ? [73, 89] : [80, 100],
+        mch: c ? [24, 30] : [27, 33],
+        mchc: [32, 36],
+        rdwcv: [11.5, 14.5],
+        mpv: [7.5, 12.5]
+      };
+    },
+    compute: (v, refs, pat) => {
+      const warnings = [];
+      const plausibility = [];
+      const audit = [];
+      let secondOpinion = null;
+
+      const mcv = (v.hct !== null && v.rbc > 0) ? +((v.hct / v.rbc) * 10).toFixed(1) : null;
+      const mch = (v.hb !== null && v.rbc > 0) ? +((v.hb / v.rbc) * 10).toFixed(1) : null;
+      const mchc = (v.hb !== null && v.hct > 0) ? +((v.hb / v.hct) * 100).toFixed(1) : null;
+
+      if (mcv !== null) audit.push({ name: 'MCV', cite: 'ICSH Standard', math: `(${v.hct} ÷ ${v.rbc}) × 10 = ${mcv} fL` });
+      if (mch !== null) audit.push({ name: 'MCH', cite: 'ICSH Standard', math: `(${v.hb} ÷ ${v.rbc}) × 10 = ${mch} pg` });
+      if (mchc !== null) audit.push({ name: 'MCHC', cite: 'ICSH Standard', math: `(${v.hb} ÷ ${v.hct}) × 100 = ${mchc} g/dL` });
+
+      // Differential sum check & ANC
+      const diffParts = [v.neut, v.lymph, v.mono, v.eos, v.baso];
+      const enteredDiff = diffParts.filter(x => x !== null);
+      let diffSumBad = false;
+      if (enteredDiff.length >= 2) {
+        const sum = +(enteredDiff.reduce((a, b) => a + b, 0)).toFixed(1);
+        if (Math.abs(sum - 100) > 0.5) {
+          diffSumBad = true;
+          warnings.push(`WBC differential percentages sum to ${sum}% (expected 100%). Verify manual or automated count.`);
+        }
+      }
+      const anc = (v.wbc !== null && v.neut !== null) ? +((v.wbc * v.neut) / 100).toFixed(2) : null;
+      if (anc !== null) {
+        audit.push({ name: 'Absolute Neutrophil Count (ANC)', cite: 'ICSH / NCCN', math: `${v.wbc} × (${v.neut}% ÷ 100) = ${anc} ×10³/µL` });
+      }
+
+      // Automated Plausibility Engine: Rule of 3 & MCHC > 36
+      let ruleOf3Flag = false;
+      if (v.hb !== null && v.hct !== null) {
+        const expectedHct = +(v.hb * 3).toFixed(1);
+        const hctDiff = Math.abs(expectedHct - v.hct);
+        if (hctDiff > 3.0) {
+          ruleOf3Flag = true;
+          plausibility.push(`Rule of 3 Violation (Hb × 3 ≈ HCT): Hb ${v.hb} × 3 = ${expectedHct}% vs measured HCT ${v.hct}% (Δ ${hctDiff.toFixed(1)}% > 3%). Rule out lipemia, hemolysis, cold agglutinins, or transcription typo.`);
+        }
+      }
+      if (v.rbc !== null && v.hb !== null && (mcv === null || (mcv >= 80 && mcv <= 100))) {
+        const expectedHb = +(v.rbc * 3).toFixed(1);
+        const hbDiff = Math.abs(expectedHb - v.hb);
+        if (hbDiff > 2.0) {
+          ruleOf3Flag = true;
+          plausibility.push(`Rule of 3 Violation (RBC × 3 ≈ Hb): RBC ${v.rbc} × 3 = ${expectedHb} g/dL vs measured Hb ${v.hb} g/dL (Δ ${hbDiff.toFixed(1)}). Check for cold agglutinins, hemolysis, or entry error.`);
+        }
+      }
+      if (mchc !== null && mchc > 36) {
+        plausibility.push(`Elevated MCHC (${mchc} g/dL > 36): Rule out hereditary spherocytosis, cold agglutinins (warm sample at 37°C and rerun), lipemia, or in-vitro hemolysis.`);
+      }
+
+      // Microcytic Anemia Second-Opinion Consensus (ONLY when MCV < 80)
+      let mentzer = null;
+      if (mcv !== null && mcv < 80 && v.rbc > 0) {
+        mentzer = +(mcv / v.rbc).toFixed(1);
+        const shineLal = (mch !== null) ? +((mcv * mcv * mch) / 100).toFixed(0) : null;
+        const rdwi = (v.rdwcv !== null) ? +((mcv * v.rdwcv) / v.rbc).toFixed(1) : null;
+
+        audit.push({ name: 'Mentzer Index', cite: 'Mentzer 1973 (MCV < 80)', math: `${mcv} ÷ ${v.rbc} = ${mentzer} (<13 Thal, ≥13 IDA)` });
+        if (shineLal !== null) audit.push({ name: 'Shine & Lal Index', cite: 'Shine & Lal 1977', math: `(${mcv}² × ${mch}) ÷ 100 = ${shineLal} (<1530 Thal, ≥1530 IDA)` });
+        if (rdwi !== null) audit.push({ name: 'RDW Index (Jayabose)', cite: 'Jayabose et al.', math: `(${mcv} × ${v.rdwcv}) ÷ ${v.rbc} = ${rdwi} (<220 Thal, ≥220 IDA)` });
+
+        const votes = [];
+        const mVote = mentzer < 13 ? 'Thal' : (mentzer <= 13.5 ? 'Borderline' : 'IDA');
+        votes.push({ name: 'Mentzer Index', val: mentzer, unit: '', cutoff: '< 13 Thal / > 13 IDA', vote: mVote });
+        if (shineLal !== null) {
+          const sVote = shineLal < 1530 ? 'Thal' : 'IDA';
+          votes.push({ name: 'Shine & Lal', val: shineLal, unit: '', cutoff: '< 1530 Thal / ≥ 1530 IDA', vote: sVote });
+        }
+        if (rdwi !== null) {
+          const rVote = rdwi < 220 ? 'Thal' : (rdwi <= 225 ? 'Borderline' : 'IDA');
+          votes.push({ name: 'RDW Index', val: rdwi, unit: '', cutoff: '< 220 Thal / > 220 IDA', vote: rVote });
+        } else {
+          votes.push({ name: 'RDW Index', val: 'Enter RDW-CV', unit: '', cutoff: '< 220 Thal / > 220 IDA', vote: 'Pending' });
+        }
+
+        const activeVotes = votes.filter(x => x.vote !== 'Pending');
+        const idaCount = activeVotes.filter(x => x.vote === 'IDA').length;
+        const thalCount = activeVotes.filter(x => x.vote === 'Thal').length;
+        const borderCount = activeVotes.filter(x => x.vote === 'Borderline').length;
+        const disagree = idaCount > 0 && thalCount > 0;
+        const summaryParts = [];
+        if (idaCount) summaryParts.push(`${idaCount}/${activeVotes.length} favor IDA`);
+        if (thalCount) summaryParts.push(`${thalCount}/${activeVotes.length} favor Thalassemia Trait`);
+        if (borderCount) summaryParts.push(`${borderCount}/${activeVotes.length} borderline`);
+
+        secondOpinion = {
+          title: 'Microcytic Anemia Discriminant Consensus (MCV < 80 fL)',
+          disagree,
+          badge: disagree ? 'Split Opinion' : (thalCount > idaCount ? 'Consensus: Thal Trait' : 'Consensus: IDA'),
+          cards: votes.map(x => ({
+            name: x.name,
+            val: x.val,
+            note: `${x.cutoff} → ${x.vote === 'Thal' ? 'Favors Thalassemia Trait' : x.vote === 'IDA' ? 'Favors Iron Deficiency (IDA)' : x.vote}`,
+            highlight: disagree && x.vote !== 'Pending'
+          })),
+          consensus: `Consensus Vote: ${summaryParts.join(', ')}. Confirm with Serum Ferritin, Iron Studies, and HbA2 / HPLC.`
+        };
+      }
+
+      const pbs = [];
+      if (mcv !== null) pbs.push(mcv < refs.mcv[0] ? 'Microcytic' : mcv > refs.mcv[1] ? 'Macrocytic' : 'Normocytic');
+      if (mch !== null && mchc !== null) pbs.push((mch < refs.mch[0] || mchc < 32) ? 'Hypochromic' : 'Normochromic');
+      let interp = pbs.length ? `Predicted PBS Morphology: ${pbs.join(', ')} RBCs.` : '';
+      if (refs.isPeds) interp += ' Pediatric (<12 yrs) reference ranges active.';
+      if (anc !== null && anc < 0.5) interp += ' Severe neutropenia (ANC < 0.5 ×10³/µL) — high infection risk.';
+
+      const mchcConf = (mchc !== null && mchc > 36) ? { level: 'med', text: '🟡 Verify Pre-Analytical' } : (ruleOf3Flag ? { level: 'med', text: '🟡 Rule of 3 Alert' } : { level: 'high', text: '🟢 High Confidence' });
+      const idxConf = ruleOf3Flag ? { level: 'med', text: '🟡 Rule of 3 Alert' } : { level: 'high', text: '🟢 High Confidence' };
+      const diffConf = diffSumBad ? { level: 'med', text: '🟡 Diff Sum ≠ 100%' } : { level: 'high', text: '🟢 High Confidence' };
+
+      const rows = [
+        { g: 'RBC Series', p: 'Hemoglobin', val: v.hb, unit: 'g/dL', ref: refs.hb, panic: [7.0, 20.0] },
+        { g: 'RBC Series', p: 'RBC Count', val: v.rbc, unit: '×10⁶/µL', ref: refs.rbc },
+        { g: 'RBC Series', p: 'Hematocrit (PCV)', val: v.hct, unit: '%', ref: refs.hct, panic: [20, 60] },
+        { g: 'RBC Indices', p: 'MCV', val: mcv, unit: 'fL', ref: refs.mcv, conf: idxConf },
+        { g: 'RBC Indices', p: 'MCH', val: mch, unit: 'pg', ref: refs.mch, conf: idxConf },
+        { g: 'RBC Indices', p: 'MCHC', val: mchc, unit: 'g/dL', ref: refs.mchc, conf: mchcConf },
+        { g: 'RBC Indices', p: 'RDW-CV', val: v.rdwcv, unit: '%', ref: refs.rdwcv },
+        ...(mentzer !== null ? [{ g: 'RBC Indices', p: 'Mentzer Index (MCV < 80)', val: mentzer, unit: '', ref: [13, 999], conf: { level: 'med', text: '🟡 Screen Only (See Consensus)' } }] : []),
+        { g: 'WBC & Differential', p: 'WBC (TLC)', val: v.wbc, unit: '×10³/µL', ref: refs.wbc, panic: [2.0, 30.0] },
+        { g: 'WBC & Differential', p: 'Absolute Neutrophil Count (ANC)', val: anc, unit: '×10³/µL', ref: refs.anc, panic: [0.5, null], conf: diffConf },
+        { g: 'WBC & Differential', p: 'Neutrophils', val: v.neut, unit: '%', ref: refs.neut, conf: diffConf },
+        { g: 'WBC & Differential', p: 'Lymphocytes', val: v.lymph, unit: '%', ref: refs.lymph, conf: diffConf },
+        { g: 'WBC & Differential', p: 'Monocytes', val: v.mono, unit: '%', ref: refs.mono, conf: diffConf },
+        { g: 'WBC & Differential', p: 'Eosinophils', val: v.eos, unit: '%', ref: refs.eos, conf: diffConf },
+        { g: 'WBC & Differential', p: 'Basophils', val: v.baso, unit: '%', ref: refs.baso, conf: diffConf },
+        { g: 'Platelets', p: 'Platelet Count', val: v.plt, unit: '×10³/µL', ref: refs.plt, panic: [20, 1000] },
+        { g: 'Platelets', p: 'MPV', val: v.mpv, unit: 'fL', ref: refs.mpv }
+      ];
+      return { interpTitle: '🔬 Hematology Interpretation', interpretation: interp, rows, warnings, plausibility, audit, secondOpinion };
+    }
+  },
+
+  lft: {
+    title: 'LFT — Liver Function Test',
+    desc: 'Bilirubin fractions, transaminases, AST/ALT De Ritis ratio, and protein fractions with physiological guards.',
+    sections: [
+      { label: 'Bilirubin', advanced: false, fields: [
+        { id: 'tbil', label: 'Total Bilirubin', unit: 'mg/dL', ph: 'e.g. 0.9', req: true, max: 50 },
+        { id: 'dbil', label: 'Direct Bilirubin', unit: 'mg/dL', ph: 'e.g. 0.2', req: true, max: 50 }
+      ]},
+      { label: 'Hepatic Enzymes', advanced: false, fields: [
+        { id: 'ast', label: 'AST (SGOT)', unit: 'U/L', ph: 'e.g. 28', req: true, max: 10000 },
+        { id: 'alt', label: 'ALT (SGPT)', unit: 'U/L', ph: 'e.g. 30', req: true, max: 10000 },
+        { id: 'alp', label: 'ALP', unit: 'U/L', ph: 'e.g. 85', req: false, max: 3000 },
+        { id: 'ggt', label: 'GGT', unit: 'U/L', ph: 'e.g. 25', req: false, max: 3000 }
+      ]},
+      { label: 'Serum Proteins', advanced: false, fields: [
+        { id: 'tp',   label: 'Total Protein', unit: 'g/dL', ph: 'e.g. 7.2', req: false, max: 16 },
+        { id: 'lalb', label: 'Albumin', unit: 'g/dL', ph: 'e.g. 4.2', req: false, max: 10 }
+      ]}
+    ],
+    refs: () => ({ tbil: [0.2, 1.2], dbil: [0, 0.3], ibil: [0, 0.9], ast: [10, 40], alt: [7, 56], alp: [44, 147], ggt: [9, 48], tp: [6.4, 8.3], lalb: [3.5, 5.0], glob: [2.0, 3.5], ag: [1.1, 2.5] }),
+    compute: (v, refs) => {
+      const warnings = [];
+      const plausibility = [];
+      const audit = [];
+
+      let ibil = null;
+      let ibilConf = { level: 'high', text: '🟢 High Confidence' };
+      if (v.tbil !== null && v.dbil !== null) {
+        if (v.dbil > v.tbil) {
+          warnings.push(`Physiological Guard: Direct Bilirubin (${v.dbil}) exceeds Total Bilirubin (${v.tbil}). Indirect Bilirubin suppressed — check assay calibration or sample interference.`);
+          ibilConf = { level: 'low', text: '🔴 Invalid (DBil > TBil)' };
+        } else {
+          ibil = +(v.tbil - v.dbil).toFixed(2);
+          audit.push({ name: 'Indirect Bilirubin', cite: 'AASLD / Clinical Chem', math: `${v.tbil} − ${v.dbil} = ${ibil} mg/dL` });
+        }
+      }
+
+      let ratio = null;
+      if (v.ast !== null && v.alt !== null) {
+        if (v.alt === 0) {
+          warnings.push('Division-by-Zero Guard: ALT is 0 U/L — AST/ALT (De Ritis) ratio cannot be computed.');
+        } else {
+          ratio = +(v.ast / v.alt).toFixed(2);
+          audit.push({ name: 'AST/ALT (De Ritis) Ratio', cite: 'AASLD Guidelines', math: `${v.ast} ÷ ${v.alt} = ${ratio}` });
+        }
+      }
+
+      let glob = null, ag = null;
+      if (v.tp !== null && v.lalb !== null) {
+        const rawGlob = +(v.tp - v.lalb).toFixed(2);
+        if (rawGlob <= 0) {
+          warnings.push(`Physiological Guard: Globulin ≤ 0 (${v.tp} − ${v.lalb} = ${rawGlob} g/dL). Albumin cannot equal or exceed Total Protein — A/G Ratio suppressed.`);
+        } else {
+          glob = rawGlob;
+          ag = +(v.lalb / glob).toFixed(2);
+          audit.push({ name: 'Globulin', cite: 'Standard Clinical Chem', math: `${v.tp} − ${v.lalb} = ${glob} g/dL` });
+          audit.push({ name: 'A/G Ratio', cite: 'Standard Clinical Chem', math: `${v.lalb} ÷ ${glob} = ${ag}` });
+        }
+      }
+
+      let interp = '';
+      if (ratio !== null) interp += `De Ritis (AST/ALT) Ratio: ${ratio}. ${ratio > 2 ? 'Ratio > 2.0 suggests alcoholic liver injury or non-hepatic AST release (hemolysis/muscle). ' : ''}`;
+      if (ag !== null && ag < 1) interp += 'A/G ratio < 1.0 may reflect chronic liver disease, nephrotic syndrome, or hypergammaglobulinemia.';
+
+      return {
+        interpTitle: '🔬 Hepatic Interpretation',
+        interpretation: interp.trim(),
+        warnings, plausibility, audit,
+        rows: [
+          { g: 'Bilirubin', p: 'Total Bilirubin', val: v.tbil, unit: 'mg/dL', ref: refs.tbil, panic: [null, 15.0] },
+          { g: 'Bilirubin', p: 'Direct Bilirubin', val: v.dbil, unit: 'mg/dL', ref: refs.dbil },
+          { g: 'Bilirubin', p: 'Indirect Bilirubin', val: ibil, unit: 'mg/dL', ref: refs.ibil, conf: ibilConf },
+          { g: 'Enzymes', p: 'AST (SGOT)', val: v.ast, unit: 'U/L', ref: refs.ast },
+          { g: 'Enzymes', p: 'ALT (SGPT)', val: v.alt, unit: 'U/L', ref: refs.alt },
+          { g: 'Enzymes', p: 'AST/ALT Ratio', val: ratio, unit: '', ref: [0.7, 1.2], conf: { level: 'high', text: '🟢 High Confidence' } },
+          { g: 'Enzymes', p: 'ALP', val: v.alp, unit: 'U/L', ref: refs.alp },
+          { g: 'Enzymes', p: 'GGT', val: v.ggt, unit: 'U/L', ref: refs.ggt },
+          { g: 'Proteins', p: 'Total Protein', val: v.tp, unit: 'g/dL', ref: refs.tp },
+          { g: 'Proteins', p: 'Albumin', val: v.lalb, unit: 'g/dL', ref: refs.lalb },
+          { g: 'Proteins', p: 'Globulin', val: glob, unit: 'g/dL', ref: refs.glob, conf: { level: 'high', text: '🟢 High Confidence' } },
+          { g: 'Proteins', p: 'A/G Ratio', val: ag, unit: '', ref: refs.ag, conf: { level: 'high', text: '🟢 High Confidence' } }
+        ]
+      };
+    }
+  },
+
+  rft: {
+    title: 'Biochemistry / RFT / Electrolytes',
+    desc: 'CKD-EPI 2021 vs MDRD vs Cockcroft-Gault, Urea→BUN auto-conversion, Figge Anion Gap, and Corrected Calcium.',
+    sections: [
+      { label: 'Renal Function', advanced: false, fields: [
+        { id: 'creat',  label: 'Serum Creatinine', unit: 'mg/dL', ph: 'e.g. 0.9', req: true, max: 30, nonZero: true },
+        { id: 'urea',   label: 'Serum Urea (auto → BUN)', unit: 'mg/dL', ph: 'e.g. 28', req: false, max: 600 },
+        { id: 'bun',    label: 'BUN (or auto from Urea ÷ 2.14)', unit: 'mg/dL', ph: 'e.g. 13', req: false, max: 300 },
+        { id: 'uricac', label: 'Uric Acid', unit: 'mg/dL', ph: 'e.g. 5.5', req: false, max: 30 }
+      ]},
+      { label: 'Electrolytes & Acid-Base', advanced: false, fields: [
+        { id: 'sodium', label: 'Sodium (Na⁺)', unit: 'mEq/L', ph: '140', req: false, max: 200 },
+        { id: 'potass', label: 'Potassium (K⁺)', unit: 'mEq/L', ph: '4.1', req: false, max: 15 },
+        { id: 'chlor',  label: 'Chloride (Cl⁻)', unit: 'mEq/L', ph: '102', req: false, max: 150 },
+        { id: 'hco3',   label: 'Bicarbonate (HCO₃⁻)', unit: 'mEq/L', ph: '24', req: false, max: 55 }
+      ]},
+      { label: 'Minerals & Hemolysis Markers', advanced: false, fields: [
+        { id: 'ca',    label: 'Total Calcium', unit: 'mg/dL', ph: '9.2', req: false, max: 20 },
+        { id: 'alb',   label: 'Albumin', unit: 'g/dL', ph: '4.0', req: false, max: 10 },
+        { id: 'ldh',   label: 'LDH (Optional — Hemolysis)', unit: 'U/L', ph: 'e.g. 180', req: false, max: 10000 },
+        { id: 'hapto', label: 'Haptoglobin (Optional)', unit: 'mg/dL', ph: 'e.g. 110', req: false, max: 500 }
+      ]}
+    ],
+    refs: (g) => ({
+      creat: g === 'male' ? [0.7, 1.2] : [0.5, 1.1],
+      urea: [15, 43],
+      bun: [7, 20],
+      uricac: g === 'male' ? [3.4, 7.0] : [2.4, 6.0],
+      sodium: [136, 145],
+      potass: [3.5, 5.0],
+      chlor: [98, 107],
+      hco3: [22, 29],
+      gap: [8, 16],
+      ca: [8.5, 10.2],
+      alb: [3.5, 5.0],
+      egfr: [60, 999],
+      ldh: [125, 250],
+      hapto: [30, 200]
+    }),
+    compute: (v, refs, pat) => {
+      const warnings = [];
+      const plausibility = [];
+      const audit = [];
+      const secondOpinions = [];
+
+      // Urea -> BUN auto-conversion
+      let effBun = v.bun;
+      let bunDerived = false;
+      if (effBun === null && v.urea !== null) {
+        effBun = +(v.urea / 2.14).toFixed(1);
+        bunDerived = true;
+        audit.push({ name: 'BUN from Urea', cite: 'MW Ratio 60.06 / 28.01', math: `${v.urea} ÷ 2.14 = ${effBun} mg/dL` });
+      }
+
+      // eGFR: CKD-EPI 2021 + MDRD + Cockcroft-Gault
+      const age = pat.age;
+      const female = pat.gender === 'female';
+      const weight = pat.weight;
+      let egfrCkd = null, egfrMdrd = null, crclCg = null;
+
+      if (v.creat !== null && v.creat > 0) {
+        if (pat.ageInvalid) {
+          warnings.push('Age is out of valid range (0–120 yrs) — eGFR cannot be calculated until a valid Age is entered.');
+        } else if (age === null) {
+          warnings.push('Age is blank — eGFR (CKD-EPI 2021 / MDRD) cannot be calculated. Enter patient Age in the top bar.');
+        } else if (age < 18) {
+          warnings.push(`Pediatric patient (Age ${age} yrs < 18): Adult eGFR equations (CKD-EPI 2021, MDRD, Cockcroft-Gault) are suppressed. Use pediatric Bedside Schwartz equation (requires height in cm).`);
+        } else {
+          const k = female ? 0.7 : 0.9;
+          const alpha = female ? -0.241 : -0.302;
+          const minTerm = Math.min(v.creat / k, 1);
+          const maxTerm = Math.max(v.creat / k, 1);
+          egfrCkd = +(142 * Math.pow(minTerm, alpha) * Math.pow(maxTerm, -1.200) * Math.pow(0.9938, age) * (female ? 1.012 : 1)).toFixed(1);
+          audit.push({
+            name: 'eGFR (CKD-EPI 2021 Race-Free)',
+            cite: 'KDIGO 2024 / NKF-ASN 2021',
+            math: `142 × min(${v.creat}/${k}, 1)^${alpha} × max(${v.creat}/${k}, 1)^−1.200 × 0.9938^${age}${female ? ' × 1.012' : ''} = ${egfrCkd} mL/min/1.73m²`
+          });
+
+          egfrMdrd = +(175 * Math.pow(v.creat, -1.154) * Math.pow(age, -0.203) * (female ? 0.742 : 1)).toFixed(1);
+          audit.push({
+            name: 'eGFR (MDRD 4-Var IDMS)',
+            cite: 'Levey et al. (IDMS)',
+            math: `175 × ${v.creat}^−1.154 × ${age}^−0.203${female ? ' × 0.742' : ''} = ${egfrMdrd} mL/min/1.73m²`
+          });
+
+          if (weight && weight > 0) {
+            crclCg = +(((140 - age) * weight * (female ? 0.85 : 1)) / (72 * v.creat)).toFixed(1);
+            audit.push({
+              name: 'CrCl (Cockcroft-Gault)',
+              cite: 'Cockcroft-Gault 1976',
+              math: `[(140 − ${age}) × ${weight} kg${female ? ' × 0.85' : ''}] ÷ (72 × ${v.creat}) = ${crclCg} mL/min`
+            });
+          }
+
+          const sCkd = getCKDStageCode(egfrCkd);
+          const sMdrd = getCKDStageCode(egfrMdrd);
+          const sCg = crclCg !== null ? getCKDStageCode(crclCg) : null;
+          const stageShift = (sCkd !== sMdrd) || (sCg !== null && sCg !== sCkd);
+
+          secondOpinions.push({
+            title: 'eGFR Competing Equations (CKD-EPI 2021 vs MDRD vs Cockcroft-Gault)',
+            disagree: stageShift,
+            badge: stageShift ? `Stage Shift Detected (${sCkd} vs ${sMdrd}${sCg ? ' / ' + sCg : ''})` : `All Agree: ${sCkd}`,
+            cards: [
+              { name: 'CKD-EPI 2021 (Primary)', val: `${egfrCkd} mL/min/1.73m²`, note: `Stage ${getCKDStage(egfrCkd)} — KDIGO recommended`, primary: true },
+              { name: 'MDRD (IDMS 4-Var)', val: `${egfrMdrd} mL/min/1.73m²`, note: `Stage ${getCKDStage(egfrMdrd)}${egfrMdrd > 60 ? ' (underestimates >60)' : ''}`, highlight: sMdrd !== sCkd },
+              { name: 'Cockcroft-Gault (CrCl)', val: crclCg !== null ? `${crclCg} mL/min` : 'Enter Weight (kg)', note: crclCg !== null ? `Equivalent ${getCKDStage(crclCg)} — used for renal drug dosing` : 'Add patient Weight in top bar to compare', highlight: sCg !== null && sCg !== sCkd }
+            ],
+            consensus: stageShift
+              ? `CKD stage shifts across equations (${sCkd} by CKD-EPI vs ${sMdrd} by MDRD${sCg ? ` vs ${sCg} by Cockcroft-Gault` : ''}). Use CKD-EPI 2021 for staging and Cockcroft-Gault where drug labels specify CrCl.`
+              : `Concordant CKD staging (${sCkd}) across active renal equations.`
+          });
+        }
+      }
+
+      const buncratio = (effBun !== null && v.creat > 0) ? +(effBun / v.creat).toFixed(1) : null;
+      if (buncratio !== null) audit.push({ name: 'BUN / Creatinine Ratio', cite: 'Clinical Nephrology', math: `${effBun} ÷ ${v.creat} = ${buncratio}` });
+
+      // Anion Gap vs Albumin-Corrected Anion Gap (Figge)
+      const agap = (v.sodium !== null && v.chlor !== null && v.hco3 !== null) ? +(v.sodium - (v.chlor + v.hco3)).toFixed(1) : null;
+      let corrAgap = null;
+      if (agap !== null) {
+        audit.push({ name: 'Uncorrected Anion Gap', cite: 'Standard Clinical Chem', math: `${v.sodium} − (${v.chlor} + ${v.hco3}) = ${agap} mEq/L` });
+        if (v.alb !== null) {
+          corrAgap = +(agap + 2.5 * (4.4 - v.alb)).toFixed(1);
+          audit.push({ name: 'Albumin-Corrected Anion Gap (Figge)', cite: 'Figge et al., Crit Care Med 1998', math: `${agap} + 2.5 × (4.4 − ${v.alb}) = ${corrAgap} mEq/L` });
+        }
+      }
+
+      // Corrected Calcium + Ionized Calcium Verification Flag
+      const corrca = (v.ca !== null && v.alb !== null) ? +(v.ca + 0.8 * (4.0 - v.alb)).toFixed(2) : null;
+      let needIonizedCa = false;
+      if (corrca !== null) {
+        audit.push({ name: 'Albumin-Corrected Calcium (Payne)', cite: 'Payne et al. / KDIGO', math: `${v.ca} + 0.8 × (4.0 − ${v.alb}) = ${corrca} mg/dL` });
+        if (v.alb < 3.0 || corrca < 8.5 || corrca > 10.2 || (v.hco3 !== null && (v.hco3 < 20 || v.hco3 > 32))) {
+          needIonizedCa = true;
+          plausibility.push(`Corrected Calcium (${corrca} mg/dL) may be unreliable due to ${v.alb < 3.0 ? 'hypoalbuminemia (Alb < 3.0)' : 'calcium/acid-base abnormality'}. Verify with direct Ionized Calcium (iCa).`);
+        }
+      }
+
+      if (agap !== null && corrAgap !== null) {
+        const maskedAcidosis = agap <= 16 && corrAgap > 16;
+        const agDisagree = (agap > 16) !== (corrAgap > 16);
+        secondOpinions.push({
+          title: 'Anion Gap: Uncorrected vs Albumin-Corrected (Figge)',
+          disagree: agDisagree,
+          badge: maskedAcidosis ? 'Masked High AG Acidosis!' : (agDisagree ? 'Classification Differs' : 'Concordant'),
+          cards: [
+            { name: 'Uncorrected Anion Gap', val: `${agap} mEq/L`, note: agap > 16 ? 'Elevated (>16)' : 'Within normal (8–16)' },
+            { name: 'Figge Corrected AG', val: `${corrAgap} mEq/L`, note: `Adjusted for Alb ${v.alb} g/dL (ref 4.4) → ${corrAgap > 16 ? 'High AG Acidosis' : 'Normal'}`, primary: true, highlight: agDisagree }
+          ],
+          consensus: maskedAcidosis
+            ? `Hypoalbuminemia (Alb ${v.alb} g/dL) masks a High Anion Gap metabolic acidosis! Figge Corrected AG is ${corrAgap} mEq/L.`
+            : `Both Uncorrected (${agap}) and Figge Corrected (${corrAgap}) Anion Gap agree.`
+        });
+      }
+
+      let interp = '';
+      if (egfrCkd !== null) interp += `CKD-EPI 2021 Stage: ${getCKDStage(egfrCkd)}. `;
+      if (corrAgap !== null && corrAgap > 16) interp += `Albumin-corrected Anion Gap is elevated (${corrAgap} mEq/L) — evaluate for high-AG metabolic acidosis. `;
+      else if (agap !== null && agap > 16) interp += 'High Anion Gap suggests metabolic acidosis. ';
+      if (needIonizedCa) interp += 'Verify Corrected Calcium with direct Ionized Calcium.';
+
+      return {
+        interpTitle: '🔬 Biochemical & Renal Insights',
+        interpretation: interp.trim(),
+        warnings, plausibility, audit,
+        secondOpinion: secondOpinions.length ? secondOpinions : null,
+        rows: [
+          { g: 'Renal', p: 'Serum Creatinine', val: v.creat, unit: 'mg/dL', ref: refs.creat, panic: [null, 10.0] },
+          { g: 'Renal', p: 'eGFR (CKD-EPI 2021)', val: egfrCkd, unit: 'mL/min/1.73m²', ref: refs.egfr, conf: age < 18 ? { level: 'med', text: '🟡 Adult Eq (<18y)' } : { level: 'high', text: '🟢 High Confidence' } },
+          { g: 'Renal', p: 'Serum Urea', val: v.urea, unit: 'mg/dL', ref: refs.urea },
+          { g: 'Renal', p: bunDerived ? 'BUN (from Urea ÷ 2.14)' : 'BUN', val: effBun, unit: 'mg/dL', ref: refs.bun, conf: bunDerived ? { level: 'med', text: '🟡 Urea-Derived BUN' } : { level: 'high', text: '🟢 High Confidence' } },
+          { g: 'Renal', p: 'BUN / Creat Ratio', val: buncratio, unit: '', ref: [10, 20], conf: bunDerived ? { level: 'med', text: '🟡 Urea-Derived BUN' } : { level: 'high', text: '🟢 High Confidence' } },
+          { g: 'Renal', p: 'Uric Acid', val: v.uricac, unit: 'mg/dL', ref: refs.uricac },
+          { g: 'Electrolytes', p: 'Sodium (Na⁺)', val: v.sodium, unit: 'mEq/L', ref: refs.sodium, panic: [120, 160] },
+          { g: 'Electrolytes', p: 'Potassium (K⁺)', val: v.potass, unit: 'mEq/L', ref: refs.potass, panic: [2.5, 6.0] },
+          { g: 'Electrolytes', p: 'Chloride (Cl⁻)', val: v.chlor, unit: 'mEq/L', ref: refs.chlor },
+          { g: 'Electrolytes', p: 'Bicarbonate (HCO₃⁻)', val: v.hco3, unit: 'mEq/L', ref: refs.hco3, panic: [10, 40] },
+          { g: 'Acid-Base & Minerals', p: 'Anion Gap (Uncorrected)', val: agap, unit: 'mEq/L', ref: refs.gap, conf: v.alb !== null && v.alb < 3.5 ? { level: 'med', text: '🟡 Low Alb — Use Figge' } : { level: 'high', text: '🟢 High Confidence' } },
+          { g: 'Acid-Base & Minerals', p: 'Anion Gap (Figge Corrected)', val: corrAgap, unit: 'mEq/L', ref: refs.gap, conf: { level: 'high', text: '🟢 Albumin-Adjusted' } },
+          { g: 'Acid-Base & Minerals', p: 'Total Calcium', val: v.ca, unit: 'mg/dL', ref: refs.ca, panic: [6.0, 13.0] },
+          { g: 'Acid-Base & Minerals', p: 'Albumin', val: v.alb, unit: 'g/dL', ref: refs.alb },
+          { g: 'Acid-Base & Minerals', p: 'Corrected Calcium', val: corrca, unit: 'mg/dL', ref: refs.ca, conf: needIonizedCa ? { level: 'med', text: '🟡 Verify w/ Ionized Ca' } : { level: 'high', text: '🟢 High Confidence' } },
+          { g: 'Hemolysis Markers', p: 'LDH', val: v.ldh, unit: 'U/L', ref: refs.ldh },
+          { g: 'Hemolysis Markers', p: 'Haptoglobin', val: v.hapto, unit: 'mg/dL', ref: refs.hapto }
+        ]
+      };
+    }
+  },
+
+  lipid: {
+    title: 'Lipid Profile',
+    desc: 'Friedewald vs Sampson-NIH (2020) vs Martin-Hopkins (180-cell) LDL-C with automatic TG reliability alerts.',
+    sections: [
+      { label: 'Direct Lipid Measurements', advanced: false, fields: [
+        { id: 'tc',  label: 'Total Cholesterol', unit: 'mg/dL', ph: 'e.g. 195', req: true, max: 1000 },
+        { id: 'hdl', label: 'HDL Cholesterol', unit: 'mg/dL', ph: 'e.g. 48', req: true, max: 250, nonZero: true },
+        { id: 'tg',  label: 'Triglycerides', unit: 'mg/dL', ph: 'e.g. 140', req: true, max: 5000 }
+      ]}
+    ],
+    refs: () => ({ tc: [0, 200], hdl: [40, 150], tg: [0, 150], ldl: [0, 100], vldl: [5, 30], nonhdl: [0, 130], tchdl: [0, 5.0] }),
+    compute: (v, refs) => {
+      const warnings = [];
+      const plausibility = [];
+      const audit = [];
+
+      if (v.hdl > v.tc) {
+        warnings.push(`Physiological Guard: HDL (${v.hdl}) exceeds Total Cholesterol (${v.tc}). Non-HDL and LDL calculations are invalid.`);
+        return {
+          interpTitle: '🔬 Lipid Interpretation',
+          interpretation: 'Invalid lipid input: HDL cannot exceed Total Cholesterol.',
+          warnings, plausibility, audit,
+          rows: [
+            { g: 'Lipids', p: 'Total Cholesterol', val: v.tc, unit: 'mg/dL', ref: refs.tc },
+            { g: 'Lipids', p: 'HDL Cholesterol', val: v.hdl, unit: 'mg/dL', ref: refs.hdl },
+            { g: 'Lipids', p: 'Triglycerides', val: v.tg, unit: 'mg/dL', ref: refs.tg, panic: [null, 1000] }
+          ]
+        };
+      }
+
+      const nonhdl = +(v.tc - v.hdl).toFixed(1);
+      const vldl = +(v.tg / 5).toFixed(1);
+      const friedewald = v.tg < 400 ? +(v.tc - v.hdl - vldl).toFixed(1) : null;
+      const sampson = v.tg <= 800
+        ? +((v.tc / 0.948) - (v.hdl / 0.971) - ((v.tg / 8.56) + ((v.tg * nonhdl) / 2140) - ((v.tg * v.tg) / 16100)) - 9.44).toFixed(1)
+        : null;
+      const mhFactor = getMartinHopkinsFactor(v.tg, nonhdl);
+      const martinHopkins = v.tg < 400 ? +(nonhdl - (v.tg / mhFactor)).toFixed(1) : null;
+      const tchdl = v.hdl > 0 ? +(v.tc / v.hdl).toFixed(2) : null;
+
+      audit.push({ name: 'Non-HDL Cholesterol', cite: 'ACC/AHA Lipid Guidelines', math: `${v.tc} − ${v.hdl} = ${nonhdl} mg/dL` });
+      audit.push({ name: 'VLDL (Friedewald)', cite: 'Friedewald 1972', math: `${v.tg} ÷ 5 = ${vldl} mg/dL` });
+      if (friedewald !== null) audit.push({ name: 'LDL-C (Friedewald)', cite: 'Friedewald 1972 (TG < 400)', math: `${v.tc} − ${v.hdl} − (${v.tg} ÷ 5) = ${friedewald} mg/dL` });
+      if (sampson !== null) audit.push({ name: 'LDL-C (Sampson-NIH 2020)', cite: 'Sampson et al., JAMA Cardiol 2020', math: `(${v.tc}/0.948) − (${v.hdl}/0.971) − (${v.tg}/8.56 + ${v.tg}×${nonhdl}/2140 − ${v.tg}²/16100) − 9.44 = ${sampson} mg/dL` });
+      if (martinHopkins !== null) audit.push({ name: 'LDL-C (Martin-Hopkins 180-cell)', cite: 'Martin et al., JAMA 2013', math: `${nonhdl} − (${v.tg} ÷ ${mhFactor}) = ${martinHopkins} mg/dL [AF = ${mhFactor}]` });
+
+      if (v.tg >= 400) {
+        plausibility.push(`Triglycerides ≥ 400 mg/dL (${v.tg}): Friedewald LDL is invalid. ${v.tg <= 800 ? 'Sampson-NIH (2020) remains validated up to TG 800 mg/dL; confirm with Direct LDL if available.' : 'TG > 800 mg/dL — all calculated LDL formulas are unreliable; order Direct LDL / ApoB.'}`);
+      } else if (v.tg > 150) {
+        warnings.push(`Elevated Triglycerides (${v.tg} mg/dL > 150): Friedewald increasingly underestimates LDL-C. Compare with Sampson-NIH (2020) and Martin-Hopkins below.`);
+      }
+
+      const fCat = getLDLCategory(friedewald);
+      const sCat = getLDLCategory(sampson);
+      const mCat = getLDLCategory(martinHopkins);
+      const cats = [fCat, sCat, mCat].filter(Boolean);
+      const ldlDisagree = new Set(cats).size > 1 || (v.tg >= 400);
+
+      const secondOpinion = {
+        title: 'LDL-C Competing Equations (Friedewald vs Sampson-NIH 2020 vs Martin-Hopkins)',
+        disagree: ldlDisagree,
+        badge: v.tg >= 400 ? 'Friedewald Invalid (TG ≥ 400)' : (ldlDisagree ? 'Risk Category Disagrees!' : 'All 3 Equations Agree'),
+        cards: [
+          { name: 'Friedewald (1972)', val: friedewald !== null ? `${friedewald} mg/dL` : 'Invalid (TG ≥ 400)', note: friedewald !== null ? `${fCat}${v.tg > 150 ? ' — Caution: TG > 150' : ''}` : 'Do not report when TG ≥ 400', highlight: v.tg > 150 },
+          { name: 'Sampson-NIH (2020)', val: sampson !== null ? `${sampson} mg/dL` : 'Invalid (TG > 800)', note: sampson !== null ? `${sCat} — Validated to TG 800` : 'Order Direct LDL', primary: true },
+          { name: 'Martin-Hopkins (2013)', val: martinHopkins !== null ? `${martinHopkins} mg/dL` : 'Use Ext-MH / Direct', note: martinHopkins !== null ? `${mCat} (180-cell AF = ${mhFactor})` : 'Original 180-cell valid < 400 mg/dL', highlight: martinHopkins !== null && mCat !== fCat }
+        ],
+        consensus: v.tg >= 400
+          ? (sampson !== null ? `Friedewald is invalid at TG ${v.tg} mg/dL. Sampson-NIH estimates LDL-C at ${sampson} mg/dL (${sCat}).` : `TG > 800 mg/dL: perform direct LDL-C or ApoB assay.`)
+          : (ldlDisagree ? `Category divergence detected between Friedewald (${friedewald}) and modern equations (Sampson ${sampson}, Martin-Hopkins ${martinHopkins}). Prefer Sampson-NIH or Martin-Hopkins.` : `All three equations agree on LDL-C risk tier: ${sCat}.`)
+      };
+
+      const ldlConf = v.tg >= 400
+        ? { level: 'low', text: '🔴 Formula Invalid (TG ≥ 400)' }
+        : v.tg > 150
+          ? { level: 'med', text: '🟡 Caution (TG > 150)' }
+          : { level: 'high', text: '🟢 High Confidence' };
+
+      const interp = v.tg >= 400
+        ? `TG ≥ 400 mg/dL: Friedewald LDL is invalid.${sampson !== null ? ` Sampson-NIH (2020) LDL-C: ${sampson} mg/dL.` : ''} Non-HDL: ${nonhdl} mg/dL.`
+        : `Friedewald LDL-C: ${friedewald} mg/dL (Sampson-NIH: ${sampson}, Martin-Hopkins: ${martinHopkins}). TC/HDL Ratio: ${tchdl}.`;
+
+      return {
+        interpTitle: '🔬 Lipid Interpretation',
+        interpretation: interp,
+        warnings, plausibility, audit, secondOpinion,
+        rows: [
+          { g: 'Direct Lipids', p: 'Total Cholesterol', val: v.tc, unit: 'mg/dL', ref: refs.tc },
+          { g: 'Direct Lipids', p: 'HDL Cholesterol', val: v.hdl, unit: 'mg/dL', ref: refs.hdl },
+          { g: 'Direct Lipids', p: 'Triglycerides', val: v.tg, unit: 'mg/dL', ref: refs.tg, panic: [null, 1000] },
+          { g: 'Calculated', p: 'VLDL (TG ÷ 5)', val: v.tg < 400 ? vldl : null, unit: 'mg/dL', ref: refs.vldl, conf: ldlConf },
+          { g: 'Calculated', p: 'LDL-C (Friedewald)', val: friedewald !== null ? friedewald : 'Invalid', unit: 'mg/dL', ref: friedewald !== null ? refs.ldl : null, conf: ldlConf },
+          { g: 'Calculated', p: 'LDL-C (Sampson-NIH 2020)', val: sampson, unit: 'mg/dL', ref: refs.ldl, conf: v.tg > 800 ? { level: 'low', text: '🔴 TG > 800' } : { level: 'high', text: '🟢 NIH 2020 Validated' } },
+          { g: 'Calculated', p: 'Non-HDL Cholesterol', val: nonhdl, unit: 'mg/dL', ref: refs.nonhdl, conf: { level: 'high', text: '🟢 High Confidence' } },
+          { g: 'Calculated', p: 'TC / HDL Ratio', val: tchdl, unit: '', ref: refs.tchdl, conf: { level: 'high', text: '🟢 High Confidence' } }
+        ]
+      };
+    }
+  },
+
+  diab: {
+    title: 'Metabolic & Diabetic Panel',
+    desc: 'Estimated Average Glucose (eAG) and HOMA-IR insulin resistance index.',
+    sections: [
+      { label: 'Glycemic Control', advanced: false, fields: [
+        { id: 'glu', label: 'Fasting Glucose', unit: 'mg/dL', ph: 'e.g. 92', req: false, max: 1500 },
+        { id: 'a1c', label: 'HbA1c', unit: '%', ph: 'e.g. 5.5', req: false, max: 25 },
+        { id: 'ins', label: 'Fasting Insulin', unit: 'µU/mL', ph: 'e.g. 8.0', req: false, max: 500 }
+      ]}
+    ],
+    refs: () => ({ glu: [70, 99], a1c: [4.0, 5.6], eag: [70, 126], homa: [0.5, 1.9], ins: [2.6, 24.9] }),
+    compute: (v, refs) => {
+      const audit = [];
+      const eag = v.a1c !== null ? +((28.7 * v.a1c) - 46.7).toFixed(1) : null;
+      const homa = (v.glu !== null && v.ins !== null) ? +((v.glu * v.ins) / 405).toFixed(2) : null;
+      if (eag !== null) audit.push({ name: 'Estimated Average Glucose (eAG)', cite: 'ADA Standards / Nathan 2008', math: `(28.7 × ${v.a1c}) − 46.7 = ${eag} mg/dL` });
+      if (homa !== null) audit.push({ name: 'HOMA-IR', cite: 'Matthews et al. 1985', math: `(${v.glu} × ${v.ins}) ÷ 405 = ${homa}` });
+
+      let interp = [];
+      if (v.a1c !== null) interp.push(v.a1c >= 6.5 ? 'HbA1c ≥ 6.5% meets ADA diabetes threshold.' : v.a1c >= 5.7 ? 'HbA1c 5.7–6.4% indicates prediabetes.' : 'HbA1c in normal range.');
+      if (homa !== null) interp.push(homa > 2.5 ? `HOMA-IR ${homa} suggests significant insulin resistance.` : homa > 1.9 ? `HOMA-IR ${homa} suggests early insulin resistance.` : `HOMA-IR ${homa} within normal insulin sensitivity.`);
+
+      return {
+        interpTitle: '🔬 Metabolic Interpretation',
+        interpretation: interp.join(' '),
+        warnings: [], plausibility: [], audit,
+        rows: [
+          { g: 'Glycemic', p: 'Fasting Glucose', val: v.glu, unit: 'mg/dL', ref: refs.glu, panic: [40, 500] },
+          { g: 'Glycemic', p: 'HbA1c', val: v.a1c, unit: '%', ref: refs.a1c },
+          { g: 'Glycemic', p: 'Est. Average Glucose (eAG)', val: eag, unit: 'mg/dL', ref: refs.eag, conf: { level: 'high', text: '🟢 ADA Validated' } },
+          { g: 'Insulin Resistance', p: 'Fasting Insulin', val: v.ins, unit: 'µU/mL', ref: refs.ins },
+          { g: 'Insulin Resistance', p: 'HOMA-IR', val: homa, unit: '', ref: refs.homa, conf: { level: 'high', text: '🟢 High Confidence' } }
+        ]
+      };
+    }
+  },
+
+  urine: {
+    title: 'Urine Analysis — UACR & PCR',
+    desc: 'Spot Urine Albumin/Creatinine Ratio (×100) and Protein/Creatinine Ratio (×1000 for mg/dL ÷ mg/dL).',
+    sections: [
+      { label: 'Spot Urine Analytes', advanced: false, fields: [
+        { id: 'u_creat', label: 'Urine Creatinine', unit: 'mg/dL', ph: 'e.g. 100', req: true, max: 1000, nonZero: true },
+        { id: 'u_mca',   label: 'Urine Microalbumin', unit: 'mg/L', ph: 'e.g. 15', req: false, max: 5000 },
+        { id: 'u_prot',  label: 'Urine Total Protein', unit: 'mg/dL', ph: 'e.g. 20', req: false, max: 5000 }
+      ]}
+    ],
+    refs: () => ({ u_mca: [0, 20], u_creat: [20, 275], uacr: [0, 30], pcr: [0, 200] }),
+    compute: (v, refs) => {
+      const audit = [];
+      // UACR: u_mca (mg/L) / (u_creat mg/dL * 0.01 g/L) = (u_mca / u_creat) * 100 mg/g
+      const uacr = (v.u_mca !== null && v.u_creat > 0) ? +((v.u_mca / v.u_creat) * 100).toFixed(1) : null;
+      // PCR: u_prot (mg/dL) / u_creat (mg/dL) = mg/mg -> * 1000 = mg/g! (FIXED 10x error)
+      const pcr = (v.u_prot !== null && v.u_creat > 0) ? +((v.u_prot / v.u_creat) * 1000).toFixed(1) : null;
+
+      if (uacr !== null) audit.push({ name: 'UACR (mg/g Creatinine)', cite: 'KDIGO 2024', math: `(${v.u_mca} mg/L ÷ ${v.u_creat} mg/dL) × 100 = ${uacr} mg/g` });
+      if (pcr !== null) audit.push({ name: 'Urine PCR (mg/g Creatinine)', cite: 'KDIGO 2024 (mg/mg × 1000)', math: `(${v.u_prot} mg/dL ÷ ${v.u_creat} mg/dL) × 1000 = ${pcr} mg/g` });
+
+      const interp = [];
+      if (uacr !== null) interp.push(uacr < 30 ? 'UACR A1 (Normal to mildly increased, <30 mg/g).' : uacr < 300 ? 'UACR A2 (Moderately increased / Microalbuminuria, 30–300 mg/g).' : 'UACR A3 (Severely increased / Macroalbuminuria, >300 mg/g).');
+      if (pcr !== null) interp.push(pcr < 150 ? 'PCR normal (<150 mg/g).' : pcr < 500 ? 'PCR moderately elevated (150–500 mg/g).' : pcr >= 3500 ? 'Nephrotic-range proteinuria (PCR ≥ 3500 mg/g).' : 'PCR severely elevated (≥500 mg/g).');
+
+      return {
+        interpTitle: '🔬 Nephrology Urine Interpretation',
+        interpretation: interp.join(' '),
+        warnings: [], plausibility: [], audit,
+        rows: [
+          { g: 'Spot Analytes', p: 'Urine Creatinine', val: v.u_creat, unit: 'mg/dL', ref: refs.u_creat },
+          { g: 'Spot Analytes', p: 'Urine Microalbumin', val: v.u_mca, unit: 'mg/L', ref: refs.u_mca },
+          { g: 'Spot Analytes', p: 'Urine Total Protein', val: v.u_prot, unit: 'mg/dL', ref: null },
+          { g: 'Calculated Ratios', p: 'UACR', val: uacr, unit: 'mg/g Creat', ref: refs.uacr, conf: { level: 'high', text: '🟢 KDIGO Standard' } },
+          { g: 'Calculated Ratios', p: 'Urine PCR', val: pcr, unit: 'mg/g Creat', ref: refs.pcr, conf: { level: 'high', text: '🟢 ×1000 Corrected' } }
+        ]
+      };
+    }
+  },
+
+  coag: {
+    title: 'Coagulation — PT / INR & APTT',
+    desc: 'Prothrombin Time, INR (with explicit ISI prompt), and APTT / APTT Ratio.',
+    sections: [
+      { label: 'Prothrombin Time (PT / INR)', advanced: false, fields: [
+        { id: 'pt_pat',  label: 'PT Patient', unit: 'sec', ph: 'e.g. 12.5', req: false, max: 200 },
+        { id: 'pt_ctrl', label: 'PT Control (MNPT)', unit: 'sec', ph: 'e.g. 12.0', req: false, max: 50, nonZero: true },
+        { id: 'isi',     label: 'Reagent ISI', unit: 'ratio', ph: 'e.g. 1.05', req: false, max: 3.5 }
+      ]},
+      { label: 'Activated Partial Thromboplastin Time (APTT)', advanced: false, fields: [
+        { id: 'aptt_pat',  label: 'APTT Patient', unit: 'sec', ph: 'e.g. 31.0', req: false, max: 250 },
+        { id: 'aptt_ctrl', label: 'APTT Control', unit: 'sec', ph: 'e.g. 30.0', req: false, max: 60, nonZero: true }
+      ]}
+    ],
+    refs: () => ({ pt_pat: [11.0, 13.5], inr: [0.8, 1.2], aptt_pat: [25.0, 36.0], aptt_ratio: [0.8, 1.2] }),
+    compute: (v, refs) => {
+      const warnings = [];
+      const audit = [];
+      let inr = null, ptRatio = null, isiAssumed = false;
+
+      if (v.pt_pat !== null && v.pt_ctrl !== null && v.pt_ctrl > 0) {
+        ptRatio = +(v.pt_pat / v.pt_ctrl).toFixed(2);
+        let effIsi = v.isi;
+        if (effIsi === null || effIsi === 0) {
+          effIsi = 1.0;
+          isiAssumed = true;
+          warnings.push('Reagent ISI is blank — temporarily assuming ISI = 1.0. Enter the exact lot-specific ISI from your thromboplastin reagent insert for valid INR reporting.');
+        }
+        inr = +(Math.pow(v.pt_pat / v.pt_ctrl, effIsi)).toFixed(2);
+        audit.push({ name: 'INR', cite: 'WHO / CLSI H47-A2', math: `(${v.pt_pat} ÷ ${v.pt_ctrl})^${effIsi} = ${inr}${isiAssumed ? ' [Assumed ISI = 1.0]' : ''}` });
+      }
+
+      let apttRatio = null;
+      if (v.aptt_pat !== null && v.aptt_ctrl !== null && v.aptt_ctrl > 0) {
+        apttRatio = +(v.aptt_pat / v.aptt_ctrl).toFixed(2);
+        audit.push({ name: 'APTT Ratio', cite: 'CLSI H47-A2', math: `${v.aptt_pat} ÷ ${v.aptt_ctrl} = ${apttRatio}` });
+      }
+
+      const interp = [];
+      if (inr !== null) interp.push(`INR is ${inr}${inr >= 5.0 ? ' (CRITICAL supratherapeutic — high bleeding risk)' : inr >= 2.0 && inr <= 3.0 ? ' (standard warfarin therapeutic window 2.0–3.0)' : ''}.`);
+      if (apttRatio !== null) interp.push(`APTT Ratio is ${apttRatio}${apttRatio >= 1.5 && apttRatio <= 2.5 ? ' (typical UFH heparin monitoring range)' : ''}.`);
+
+      return {
+        interpTitle: '🔬 Coagulation Interpretation',
+        interpretation: interp.join(' '),
+        warnings, plausibility: [], audit,
+        rows: [
+          { g: 'Extrinsic Pathway (PT)', p: 'PT Patient', val: v.pt_pat, unit: 'sec', ref: refs.pt_pat },
+          { g: 'Extrinsic Pathway (PT)', p: 'PT Ratio', val: ptRatio, unit: '', ref: [0.8, 1.2] },
+          { g: 'Extrinsic Pathway (PT)', p: 'INR', val: inr, unit: '', ref: refs.inr, panic: [null, 5.0], conf: isiAssumed ? { level: 'med', text: '🟡 Assumed ISI = 1.0' } : { level: 'high', text: '🟢 Lot ISI Applied' } },
+          { g: 'Intrinsic Pathway (APTT)', p: 'APTT Patient', val: v.aptt_pat, unit: 'sec', ref: refs.aptt_pat, panic: [null, 100] },
+          { g: 'Intrinsic Pathway (APTT)', p: 'APTT Ratio', val: apttRatio, unit: '', ref: refs.aptt_ratio, conf: { level: 'high', text: '🟢 High Confidence' } }
+        ]
+      };
+    }
+  },
+
+  iron: {
+    title: 'Iron Studies',
+    desc: 'Transferrin Saturation (TSAT), UIBC, and gender-specific Iron & Ferritin reference ranges.',
+    sections: [
+      { label: 'Iron Profile', advanced: false, fields: [
+        { id: 'fe',   label: 'Serum Iron', unit: 'µg/dL', ph: 'e.g. 90', req: true, max: 1000 },
+        { id: 'tibc', label: 'TIBC', unit: 'µg/dL', ph: 'e.g. 320', req: true, max: 1500, nonZero: true },
+        { id: 'ferr', label: 'Serum Ferritin', unit: 'ng/mL', ph: 'e.g. 75', req: false, max: 10000 }
+      ]}
+    ],
+    refs: (g) => ({
+      fe: g === 'male' ? [65, 175] : [50, 170],
+      tibc: [250, 450],
+      uibc: [110, 370],
+      tsat: [20, 50],
+      ferr: g === 'male' ? [24, 336] : [11, 307]
+    }),
+    compute: (v, refs, pat) => {
+      const warnings = [];
+      const audit = [];
+      let uibc = null, tsat = null;
+      let ironValid = true;
+
+      if (v.fe !== null && v.tibc !== null && v.tibc > 0) {
+        if (v.fe > v.tibc) {
+          ironValid = false;
+          warnings.push(`Physiological Guard: Serum Iron (${v.fe} µg/dL) exceeds TIBC (${v.tibc} µg/dL). UIBC cannot be negative — check for hemolysis, iron supplement contamination, or assay error.`);
+        } else {
+          uibc = +(v.tibc - v.fe).toFixed(1);
+          tsat = +((v.fe / v.tibc) * 100).toFixed(1);
+          audit.push({ name: 'UIBC', cite: 'CLSI / Clinical Chem', math: `${v.tibc} − ${v.fe} = ${uibc} µg/dL` });
+          audit.push({ name: 'Transferrin Saturation (TSAT)', cite: 'WHO / ASH Guidelines', math: `(${v.fe} ÷ ${v.tibc}) × 100 = ${tsat}%` });
+        }
+      }
+
+      let interp = '';
+      if (tsat !== null) {
+        interp = `TSAT is ${tsat}% (${pat.gender === 'female' ? 'Female' : 'Male'} reference ranges applied). `;
+        if (tsat < 20 && v.ferr !== null && v.ferr < 30) interp += 'Pattern consistent with iron deficiency anemia.';
+        else if (tsat > 50 && v.ferr !== null && v.ferr > 300) interp += 'Pattern consistent with iron overload — correlate with HFE / clinical history.';
+      }
+
+      return {
+        interpTitle: '🔬 Iron Studies Interpretation',
+        interpretation: interp.trim(),
+        warnings, plausibility: [], audit,
+        rows: [
+          { g: 'Iron Panel', p: 'Serum Iron', val: v.fe, unit: 'µg/dL', ref: refs.fe },
+          { g: 'Iron Panel', p: 'TIBC', val: v.tibc, unit: 'µg/dL', ref: refs.tibc },
+          { g: 'Iron Panel', p: 'UIBC', val: uibc, unit: 'µg/dL', ref: refs.uibc, conf: ironValid ? { level: 'high', text: '🟢 High Confidence' } : { level: 'low', text: '🔴 Invalid (Fe > TIBC)' } },
+          { g: 'Iron Panel', p: 'Ferritin', val: v.ferr, unit: 'ng/mL', ref: refs.ferr },
+          { g: 'Calculated', p: 'Transferrin Saturation (TSAT)', val: tsat, unit: '%', ref: refs.tsat, conf: ironValid ? { level: 'high', text: '🟢 High Confidence' } : { level: 'low', text: '🔴 Invalid (Fe > TIBC)' } }
+        ]
+      };
+    }
+  },
+
+  reagent: {
+    title: 'Reagents & Dilutions',
+    desc: 'C1V1 = C2V2 stock dilution, R1:R2 working reagent ratios, and 1:X simple dilutions.',
+    sections: [
+      { label: 'Stock Dilution (C₁V₁ = C₂V₂)', advanced: false, fields: [
+        { id: 'c1', label: 'Stock Conc (C₁)', unit: 'conc', ph: 'e.g. 10', req: false, max: 100000, nonZero: true },
+        { id: 'c2', label: 'Target Conc (C₂)', unit: 'conc', ph: 'e.g. 2', req: false, max: 100000 },
+        { id: 'v2', label: 'Final Volume (V₂)', unit: 'µL / mL', ph: 'e.g. 500', req: false, max: 1000000 }
+      ]},
+      { label: 'Working Reagent Ratio (R1 : R2)', advanced: false, fields: [
+        { id: 'r1',        label: 'Part R1', unit: 'parts', ph: 'e.g. 4', req: false, max: 1000 },
+        { id: 'r2',        label: 'Part R2', unit: 'parts', ph: 'e.g. 1', req: false, max: 1000 },
+        { id: 'vol_ratio', label: 'Total Working Vol', unit: 'µL', ph: 'e.g. 1000', req: false, max: 1000000 }
+      ]},
+      { label: 'Simple Dilution (1 : X)', advanced: false, fields: [
+        { id: 'dil_factor', label: 'Dilution Factor (X)', unit: 'fold', ph: 'e.g. 10', req: false, max: 100000 },
+        { id: 'vol_dil',    label: 'Total Final Vol', unit: 'µL', ph: 'e.g. 500', req: false, max: 1000000 }
+      ]}
+    ],
+    refs: () => ({}),
+    compute: (v) => {
+      const warnings = [];
+      const audit = [];
+      const rows = [];
+
+      if (v.c1 !== null && v.c2 !== null && v.v2 !== null) {
+        if (v.c1 <= 0) {
+          warnings.push('C₁ must be greater than 0.');
+        } else if (v.c2 > v.c1) {
+          warnings.push(`Target concentration C₂ (${v.c2}) cannot exceed Stock concentration C₁ (${v.c1}) by dilution.`);
+        } else {
+          const v1 = +((v.c2 * v.v2) / v.c1).toFixed(2);
+          const dil = +(v.v2 - v1).toFixed(2);
+          rows.push(
+            { g: 'C₁V₁ = C₂V₂ Dilution', p: 'Stock Volume (V₁)', val: v1, unit: 'vol units', conf: { level: 'high', text: '🟢 Exact' } },
+            { g: 'C₁V₁ = C₂V₂ Dilution', p: 'Diluent Volume (V₂ − V₁)', val: dil, unit: 'vol units', conf: { level: 'high', text: '🟢 Exact' } }
+          );
+          audit.push({ name: 'C₁V₁ = C₂V₂', cite: 'Molarity / Mass Conservation', math: `V₁ = (${v.c2} × ${v.v2}) ÷ ${v.c1} = ${v1}; Diluent = ${v.v2} − ${v1} = ${dil}` });
+        }
+      }
+
+      if (v.r1 !== null && v.r2 !== null && v.vol_ratio !== null) {
+        if (v.r1 + v.r2 <= 0) {
+          warnings.push('Sum of R1 + R2 parts must be greater than 0.');
+        } else {
+          const pv = v.vol_ratio / (v.r1 + v.r2);
+          const r1v = +(pv * v.r1).toFixed(2);
+          const r2v = +(pv * v.r2).toFixed(2);
+          rows.push(
+            { g: 'Ratio Mix (R1:R2)', p: 'Reagent 1 (R1) Vol', val: r1v, unit: 'µL', conf: { level: 'high', text: '🟢 Exact' } },
+            { g: 'Ratio Mix (R1:R2)', p: 'Reagent 2 (R2) Vol', val: r2v, unit: 'µL', conf: { level: 'high', text: '🟢 Exact' } }
+          );
+          audit.push({ name: 'Working Reagent Ratio', cite: 'Bench Prep', math: `R1 = ${v.vol_ratio} × (${v.r1} ÷ ${v.r1 + v.r2}) = ${r1v} µL; R2 = ${r2v} µL` });
+        }
+      }
+
+      if (v.dil_factor !== null && v.vol_dil !== null) {
+        if (v.dil_factor < 1) {
+          warnings.push('Dilution factor X must be ≥ 1.');
+        } else {
+          const sv = +(v.vol_dil / v.dil_factor).toFixed(2);
+          const dv = +(v.vol_dil - sv).toFixed(2);
+          rows.push(
+            { g: 'Simple Dilution (1:X)', p: 'Sample Volume', val: sv, unit: 'µL', conf: { level: 'high', text: '🟢 Exact' } },
+            { g: 'Simple Dilution (1:X)', p: 'Diluent Volume', val: dv, unit: 'µL', conf: { level: 'high', text: '🟢 Exact' } }
+          );
+          audit.push({ name: '1:X Simple Dilution', cite: 'Bench Prep', math: `Sample = ${v.vol_dil} ÷ ${v.dil_factor} = ${sv} µL; Diluent = ${dv} µL` });
+        }
+      }
+
+      return {
+        interpTitle: '🔬 Preparation Instructions',
+        interpretation: rows.length ? 'Pipette diluent first, then add stock/sample and mix gently by inversion.' : '',
+        warnings, plausibility: [], audit, rows
+      };
+    }
+  }
+};
+
+// ============================================================
+// CENTRAL PERSISTENT IN-MEMORY STATE (Never lost on tab switch)
+// ============================================================
+const STORAGE_KEY = 'diagcalc_pro_state_v2';
+const APP_STATE = {
+  view: 'omni',
+  patient: { gender: 'male', age: '', weight: '' },
+  values: {},       // displayed input string keyed by field id
+  canonical: {},    // exact conventional float keyed by field id (prevents unit toggle drift)
+  units: {},        // 'conv' | 'si' keyed by field id
+  collapsed: { cbc: false, lft: true, rft: false, lipid: true, diab: true, urine: true, coag: true, iron: true },
+  lastComputed: {}  // panelId -> result object
+};
+
+function saveState() {
+  try {
+    const payload = {
+      view: APP_STATE.view,
+      patient: APP_STATE.patient,
+      values: APP_STATE.values,
+      canonical: APP_STATE.canonical,
+      units: APP_STATE.units,
+      collapsed: APP_STATE.collapsed,
+      theme: document.body.getAttribute('data-theme') || 'light'
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+  } catch (e) {}
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (!saved || typeof saved !== 'object') return;
+    if (saved.view) APP_STATE.view = saved.view;
+    if (saved.patient) APP_STATE.patient = { ...APP_STATE.patient, ...saved.patient };
+    if (saved.values) APP_STATE.values = saved.values;
+    if (saved.canonical) APP_STATE.canonical = saved.canonical;
+    if (saved.units) APP_STATE.units = saved.units;
+    if (saved.collapsed) APP_STATE.collapsed = { ...APP_STATE.collapsed, ...saved.collapsed };
+    if (saved.theme === 'dark') {
+      document.body.setAttribute('data-theme', 'dark');
+      const tb = document.getElementById('theme-toggle-btn');
+      if (tb) tb.textContent = '☀️ Light';
+    }
+  } catch (e) {}
+}
+
+let debounceTimer = null;
+let qcDebounceTimer = null;
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._toastT);
+  window._toastT = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+function toggleTheme() {
+  const isDark = document.body.getAttribute('data-theme') === 'dark';
+  document.body.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  document.getElementById('theme-toggle-btn').textContent = isDark ? '🌙 Dark' : '☀️ Light';
+  saveState();
+  if (APP_STATE.view === 'qc' && document.getElementById('qc-results-wrap').style.display !== 'none') {
+    calculateQC();
+  }
+}
+
+// ============================================================
+// PATIENT DEMOGRAPHICS & PEDIATRIC AUTO-DETECTION
+// ============================================================
+function onPatientChange() {
+  const gEl = document.getElementById('g_gender');
+  const aEl = document.getElementById('g_age');
+  const wEl = document.getElementById('g_weight');
+  const aErr = document.getElementById('err_g_age');
+  APP_STATE.patient.gender = gEl ? gEl.value : APP_STATE.patient.gender;
+  APP_STATE.patient.age = aEl ? aEl.value : APP_STATE.patient.age;
+  APP_STATE.patient.weight = wEl ? wEl.value : APP_STATE.patient.weight;
+
+  const rawAge = String(APP_STATE.patient.age ?? '').trim();
+  const ageNum = parseFloat(rawAge);
+  const ageInvalid = rawAge !== '' && (isNaN(ageNum) || ageNum < 0 || ageNum > 120);
+
+  if (aEl) aEl.classList.toggle('error-input', ageInvalid);
+  if (aErr) {
+    aErr.textContent = ageInvalid ? 'Age must be between 0 and 120 years' : '';
+    aErr.style.display = ageInvalid ? 'block' : 'none';
+  }
+
+  const pedsEl = document.getElementById('peds-indicator');
+  if (pedsEl) {
+    if (ageInvalid) {
+      pedsEl.innerHTML = `<span class="flag critical">Invalid Age (${escapeHtml(rawAge)})</span>`;
+    } else if (APP_STATE.patient.gender === 'child' || (rawAge !== '' && !isNaN(ageNum) && ageNum >= 0 && ageNum < 12)) {
+      pedsEl.innerHTML = `<span class="peds-badge">🧒 Pediatric CBC Ranges Active (&lt;12y)</span>`;
+    } else {
+      pedsEl.innerHTML = '';
+    }
+  }
+  saveState();
+  scheduleCalculation();
+}
+
+function getPatientObj() {
+  const rawAge = String(APP_STATE.patient.age ?? '').trim();
+  const ageNum = parseFloat(rawAge);
+  const ageInvalid = rawAge !== '' && (isNaN(ageNum) || ageNum < 0 || ageNum > 120);
+  const wtNum = parseFloat(APP_STATE.patient.weight);
+  return {
+    gender: APP_STATE.patient.gender || 'male',
+    age: (!ageInvalid && rawAge !== '' && !isNaN(ageNum)) ? ageNum : null,
+    ageInvalid,
+    weight: (!isNaN(wtNum) && wtNum > 0) ? wtNum : null
+  };
+}
+
+// ============================================================
+// VIEW SWITCHING (Persists State — Never Resets Inputs!)
+// ============================================================
+function switchView(id, btn) {
+  APP_STATE.view = id;
+  saveState();
+  document.querySelectorAll('#main-tabs .tab').forEach(t => t.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  else {
+    const match = document.querySelector(`#main-tabs .tab[data-id="${id}"]`);
+    if (match) match.classList.add('active');
+  }
+
+  ['qc-card', 'conv-card', 'preanal-card', 'pdfimport-card'].forEach(c => {
+    document.getElementById(c).style.display = 'none';
+  });
+
+  const isClinical = id === 'omni' || CLINICAL_IDS.includes(id) || id === 'reagent';
+  document.getElementById('clinical-mount').style.display = isClinical ? 'block' : 'none';
+  document.getElementById('global-patient-bar').style.display = (id === 'omni' || CLINICAL_IDS.includes(id)) ? 'flex' : 'none';
+  document.getElementById('cross-panel-alerts').style.display = (id === 'omni' || CLINICAL_IDS.includes(id)) ? 'flex' : 'none';
+
+  const calcBtn = document.getElementById('btn-calc');
+  const copyBtn = document.getElementById('btn-copy');
+  const resetBtn = document.getElementById('btn-reset');
+
+  if (id === 'qc') {
+    document.getElementById('qc-card').style.display = 'block';
+    calcBtn.style.display = 'block';
+    copyBtn.style.display = 'none';
+    resetBtn.style.display = 'block';
+  } else if (id === 'converter') {
+    document.getElementById('conv-card').style.display = 'block';
+    buildConverter();
+    calcBtn.style.display = 'none';
+    copyBtn.style.display = 'none';
+    resetBtn.style.display = 'block';
+  } else if (id === 'preanal') {
+    document.getElementById('preanal-card').style.display = 'block';
+    filterPA();
+    calcBtn.style.display = 'none';
+    copyBtn.style.display = 'none';
+    resetBtn.style.display = 'none';
+  } else if (id === 'pdfimport') {
+    document.getElementById('pdfimport-card').style.display = 'block';
+    populatePdfTargetSelect();
+    calcBtn.style.display = 'none';
+    copyBtn.style.display = 'none';
+    resetBtn.style.display = 'none';
+  } else {
+    renderClinicalView();
+    calcBtn.style.display = 'block';
+    copyBtn.style.display = id === 'reagent' ? 'none' : 'block';
+    resetBtn.style.display = 'block';
+    runAllVisibleCalculations();
+  }
+}
+
+// ============================================================
+// RENDER CLINICAL PANELS (Omni-Workbench or Single Panel)
+// ============================================================
+function renderClinicalView() {
+  const mount = document.getElementById('clinical-mount');
+  const ids = APP_STATE.view === 'omni' ? CLINICAL_IDS : [APP_STATE.view];
+  let html = '';
+
+  if (APP_STATE.view === 'omni') {
+    html += `
+      <div class="omni-toolbar">
+        <div class="omni-toolbar-left">
+          <button class="mini-btn" onclick="setAllPanelsCollapsed(false)">Expand All Panels</button>
+          <button class="mini-btn" onclick="setAllPanelsCollapsed(true)">Collapse All</button>
+          <button class="mini-btn preset-btn" onclick="loadOmniDemoCase()">🧪 Load Multi-Panel Hemolysis Case</button>
+        </div>
+        <span style="font-size:0.76rem; color:var(--muted);">State persists automatically across all tabs</span>
+      </div>`;
+  }
+
+  ids.forEach(pid => {
+    const def = TESTS[pid];
+    const isOmni = APP_STATE.view === 'omni';
+    const isCollapsed = isOmni ? !!APP_STATE.collapsed[pid] : false;
+    const pa = PANEL_PREANAL[pid];
+    const presets = PANEL_PRESETS[pid] || [];
+    const filledCount = countFilledFields(pid);
+
+    html += `
+      <div class="card" id="panel-card-${pid}">
+        <div class="card-head ${isOmni ? 'collapsible' : ''} ${isCollapsed ? 'collapsed' : ''}" ${isOmni ? `onclick="togglePanelCollapse('${pid}', event)"` : ''}>
+          <div class="card-head-left">
+            ${isOmni ? `<span id="chev-${pid}" style="font-size:0.8rem;color:var(--muted);">${isCollapsed ? '▶' : '▼'}</span>` : ''}
+            <div>
+              <h2>${def.title} ${filledCount ? `<span class="flag info" style="margin-left:6px;">${filledCount} entered</span>` : ''}</h2>
+              <div class="card-desc">${def.desc}</div>
+            </div>
+          </div>
+          <div class="card-head-right" onclick="event.stopPropagation()">
+            <div class="pa-info-wrap">
+              <button class="pa-info-btn" type="button" onclick="togglePAPopover('${pid}', event)" title="Pre-Analytical Tube & Rejection Rules">🧪 Pre-Analytical</button>
+              <div class="pa-popover" id="pa-pop-${pid}">
+                <div class="pa-popover-head">
+                  <strong>🧪 ${def.title.split('—')[0].trim()} Pre-Analytical</strong>
+                  <button class="pa-popover-close" type="button" onclick="closeAllPopovers()">✕</button>
+                </div>
+                <div class="pa-pop-row"><span class="pl">Tube:</span><span class="tube-badge" style="background:${pa.hex}">${pa.tube}</span></div>
+                <div class="pa-pop-row"><span class="pl">Volume:</span>${pa.vol}</div>
+                <div class="pa-pop-row"><span class="pl">Fasting:</span>${pa.fasting}</div>
+                <div class="pa-pop-row"><span class="pl">Stability:</span>${pa.stability}</div>
+                <div class="pa-pop-row"><span class="pl">Reject if:</span>${pa.reject}</div>
+              </div>
+            </div>
+            <button class="mini-btn" type="button" onclick="clearPanel('${pid}')">Clear</button>
+          </div>
+        </div>
+        <div class="card-body ${isCollapsed ? 'hidden' : ''}" id="panel-body-${pid}">
+          ${presets.length ? `
+            <div class="preset-bar">
+              <span class="preset-label">Presets:</span>
+              ${presets.map((pr, idx) => `<button type="button" class="mini-btn preset-btn" onclick="applyPreset('${pid}', ${idx})">${pr.name}</button>`).join('')}
+            </div>` : ''}
+          ${renderPanelFieldsHTML(pid, def)}
+          <div id="panel-alerts-${pid}" class="alert-stack" style="margin-top:12px;"></div>
+          <div id="panel-results-${pid}"></div>
+        </div>
+      </div>`;
+  });
+
+  mount.innerHTML = html;
+  updateTabBadges();
+}
+
+function renderPanelFieldsHTML(pid, def) {
+  let html = '';
+  def.sections.forEach(sec => {
+    html += `<div class="section-divider">${sec.label}</div><div class="input-grid">`;
+    sec.fields.forEach(f => {
+      const val = APP_STATE.values[f.id] !== undefined ? APP_STATE.values[f.id] : '';
+      const spec = UNIT_SPECS[f.id];
+      const mode = APP_STATE.units[f.id] || 'conv';
+      const activeUnit = spec ? (mode === 'si' ? spec.si : spec.conv) : f.unit;
+      const altUnit = spec ? (mode === 'si' ? spec.conv : spec.si) : '';
+      const errMsg = getFieldValidationError(f, val, mode);
+
+      html += `
+        <div class="field">
+          <div class="field-label-row">
+            <label for="f_${f.id}">${f.req ? '<span class="req-star">★</span>' : ''}${f.label}</label>
+          </div>
+          <div class="input-unit-group ${f.req ? 'required-group' : ''} ${errMsg ? 'error-group' : ''}" id="grp_${f.id}">
+            <input type="number" inputmode="decimal" step="any" id="f_${f.id}" value="${escapeHtml(String(val))}"
+                   placeholder="${f.ph || ''}"
+                   oninput="onFieldInput('${pid}', '${f.id}', this.value)">
+            ${spec
+              ? `<button type="button" class="unit-toggle-btn ${mode === 'si' ? 'si-active' : ''}" id="utog_${f.id}"
+                   onclick="toggleFieldUnit('${pid}', '${f.id}')" title="Switch between ${spec.conv} and ${spec.si}">
+                   ${activeUnit} ⇄
+                 </button>`
+              : `<span class="unit-static">${activeUnit || '—'}</span>`}
+          </div>
+          <span class="inline-error-text" id="err_${f.id}" style="display:${errMsg ? 'block' : 'none'};">${errMsg || ''}</span>
+        </div>`;
+    });
+    html += `</div>`;
+  });
+  return html;
+}
+
+function countFilledFields(pid) {
+  const def = TESTS[pid];
+  if (!def) return 0;
+  let c = 0;
+  def.sections.forEach(s => s.fields.forEach(f => {
+    const v = APP_STATE.values[f.id];
+    if (v !== undefined && v !== '' && v !== null) c++;
+  }));
+  return c;
+}
+
+function updateTabBadges() {
+  CLINICAL_IDS.forEach(pid => {
+    const btn = document.querySelector(`#main-tabs .tab[data-id="${pid}"]`);
+    if (!btn) return;
+    const old = btn.querySelector('.tab-badge');
+    if (old) old.remove();
+    const n = countFilledFields(pid);
+    if (n > 0) {
+      const b = document.createElement('span');
+      b.className = 'tab-badge';
+      b.textContent = n;
+      btn.appendChild(b);
+    }
+  });
+}
+
+function togglePanelCollapse(pid, e) {
+  if (e && e.target.closest('button')) return;
+  APP_STATE.collapsed[pid] = !APP_STATE.collapsed[pid];
+  const body = document.getElementById(`panel-body-${pid}`);
+  const head = document.querySelector(`#panel-card-${pid} .card-head`);
+  const chev = document.getElementById(`chev-${pid}`);
+  if (body) body.classList.toggle('hidden', APP_STATE.collapsed[pid]);
+  if (head) head.classList.toggle('collapsed', APP_STATE.collapsed[pid]);
+  if (chev) chev.textContent = APP_STATE.collapsed[pid] ? '▶' : '▼';
+  saveState();
+  if (!APP_STATE.collapsed[pid]) calculatePanel(pid);
+}
+
+function setAllPanelsCollapsed(state) {
+  CLINICAL_IDS.forEach(pid => { APP_STATE.collapsed[pid] = state; });
+  renderClinicalView();
+  if (!state) runAllVisibleCalculations();
+}
+
+function togglePAPopover(pid, e) {
+  if (e) e.stopPropagation();
+  const pop = document.getElementById(`pa-pop-${pid}`);
+  const wasOpen = pop && pop.classList.contains('open');
+  closeAllPopovers();
+  if (pop && !wasOpen) pop.classList.add('open');
+}
+function closeAllPopovers() {
+  document.querySelectorAll('.pa-popover.open').forEach(p => p.classList.remove('open'));
+}
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.pa-info-wrap')) closeAllPopovers();
+});
+
+// ============================================================
+// INPUT VALIDATION (Blocks Negative & Out-of-Range Hard Errors)
+// ============================================================
+function findFieldDef(fieldId) {
+  for (const def of Object.values(TESTS)) {
+    for (const sec of def.sections) {
+      for (const f of sec.fields) {
+        if (f.id === fieldId) return f;
+      }
+    }
+  }
+  return null;
+}
+
+function toConventional(fieldId, rawVal, mode) {
+  if (rawVal === '' || rawVal === null || rawVal === undefined) return null;
+  if (APP_STATE.canonical && APP_STATE.canonical[fieldId] !== undefined && APP_STATE.canonical[fieldId] !== null) {
+    return APP_STATE.canonical[fieldId];
+  }
+  const num = parseFloat(rawVal);
+  if (isNaN(num)) return null;
+  const spec = UNIT_SPECS[fieldId];
+  if (spec && mode === 'si') return num / spec.factor;
+  return num;
+}
+
+function getFieldValidationError(fieldDef, rawVal, mode) {
+  if (rawVal === '' || rawVal === null || rawVal === undefined) return null;
+  const num = parseFloat(rawVal);
+  if (isNaN(num)) return 'Enter a valid number';
+  if (num < 0) return 'Negative values are physiologically invalid';
+  if (fieldDef.nonZero && num === 0) return 'Cannot be 0 (division-by-zero guard)';
+  const convVal = toConventional(fieldDef.id, rawVal, mode);
+  if (fieldDef.max && convVal > fieldDef.max) {
+    const spec = UNIT_SPECS[fieldDef.id];
+    const maxDisp = (spec && mode === 'si') ? `${+(fieldDef.max * spec.factor).toFixed(1)} ${spec.si}` : `${fieldDef.max} ${fieldDef.unit}`;
+    return `Exceeds physiological max (${maxDisp})`;
+  }
+  return null;
+}
+
+function onFieldInput(pid, fieldId, rawVal, fromToggle = false) {
+  APP_STATE.values[fieldId] = rawVal;
+  const mode = APP_STATE.units[fieldId] || 'conv';
+  if (!fromToggle) {
+    if (rawVal === '' || rawVal === null || rawVal === undefined) {
+      delete APP_STATE.canonical[fieldId];
+    } else {
+      const num = parseFloat(rawVal);
+      if (!isNaN(num)) {
+        const spec = UNIT_SPECS[fieldId];
+        APP_STATE.canonical[fieldId] = (spec && mode === 'si') ? (num / spec.factor) : num;
+      } else {
+        delete APP_STATE.canonical[fieldId];
+      }
+    }
+  }
+  const fDef = findFieldDef(fieldId);
+  const err = fDef ? getFieldValidationError(fDef, rawVal, mode) : null;
+  const grp = document.getElementById(`grp_${fieldId}`);
+  const errEl = document.getElementById(`err_${fieldId}`);
+  if (grp) grp.classList.toggle('error-group', !!err);
+  if (errEl) {
+    errEl.textContent = err || '';
+    errEl.style.display = err ? 'block' : 'none';
+  }
+  updateTabBadges();
+  saveState();
+  scheduleCalculation(pid);
+}
+
+function toggleFieldUnit(pid, fieldId) {
+  const spec = UNIT_SPECS[fieldId];
+  if (!spec) return;
+  const oldMode = APP_STATE.units[fieldId] || 'conv';
+  const newMode = oldMode === 'conv' ? 'si' : 'conv';
+  APP_STATE.units[fieldId] = newMode;
+
+  const raw = APP_STATE.values[fieldId];
+  if (raw !== undefined && raw !== '') {
+    let canon = APP_STATE.canonical[fieldId];
+    if (canon === undefined || canon === null) {
+      const num = parseFloat(raw);
+      if (!isNaN(num)) {
+        canon = oldMode === 'si' ? (num / spec.factor) : num;
+        APP_STATE.canonical[fieldId] = canon;
+      }
+    }
+    if (canon !== undefined && canon !== null && !isNaN(canon)) {
+      const displayVal = newMode === 'si'
+        ? +(canon * spec.factor).toFixed(spec.decSi)
+        : +parseFloat(canon.toFixed(Math.max(spec.decConv, 4)));
+      APP_STATE.values[fieldId] = String(displayVal);
+      const inp = document.getElementById(`f_${fieldId}`);
+      if (inp) inp.value = APP_STATE.values[fieldId];
+    }
+  }
+
+  const btn = document.getElementById(`utog_${fieldId}`);
+  if (btn) {
+    btn.textContent = `${newMode === 'si' ? spec.si : spec.conv} ⇄`;
+    btn.classList.toggle('si-active', newMode === 'si');
+  }
+  onFieldInput(pid, fieldId, APP_STATE.values[fieldId] || '', true);
+}
+
+// ============================================================
+// LIVE DEBOUNCED CALCULATION (200ms)
+// ============================================================
+function scheduleCalculation(specificPid) {
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(() => {
+    if (specificPid && APP_STATE.view === specificPid) {
+      calculatePanel(specificPid);
+      evaluateCrossPanelAlerts();
+    } else {
+      runAllVisibleCalculations();
+    }
+  }, 200);
+}
+
+function runAllVisibleCalculations() {
+  const ids = APP_STATE.view === 'omni' ? CLINICAL_IDS : (TESTS[APP_STATE.view] ? [APP_STATE.view] : []);
+  ids.forEach(pid => calculatePanel(pid));
+  evaluateCrossPanelAlerts();
+}
+
+function forceCalculateAndScroll() {
+  if (APP_STATE.view === 'qc') {
+    calculateQC();
+    document.getElementById('qc-results-wrap').scrollIntoView({ behavior: 'smooth' });
+    return;
+  }
+  runAllVisibleCalculations();
+  const firstRes = document.querySelector('#clinical-mount .results-box');
+  if (firstRes) firstRes.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  else showToast('Enter required panel values to view results.');
+}
+
+// ============================================================
+// CORE PANEL CALCULATION & RENDERING
+// ============================================================
+function calculatePanel(pid) {
+  const def = TESTS[pid];
+  if (!def) return;
+  const alertsEl = document.getElementById(`panel-alerts-${pid}`);
+  const resEl = document.getElementById(`panel-results-${pid}`);
+  if (!alertsEl || !resEl) return;
+
+  const pat = getPatientObj();
+  const v = {};
+  const hardErrors = [];
+  const missingReq = [];
+  let anyEntered = false;
+
+  def.sections.forEach(sec => sec.fields.forEach(f => {
+    const raw = APP_STATE.values[f.id];
+    const mode = APP_STATE.units[f.id] || 'conv';
+    if (raw === undefined || raw === '' || raw === null) {
+      v[f.id] = null;
+      if (f.req) missingReq.push(f.label);
+    } else {
+      anyEntered = true;
+      const err = getFieldValidationError(f, raw, mode);
+      if (err) hardErrors.push(`${f.label}: ${err}`);
+      v[f.id] = toConventional(f.id, raw, mode);
+    }
+  }));
+
+  if (!anyEntered) {
+    alertsEl.innerHTML = '';
+    resEl.innerHTML = '';
+    delete APP_STATE.lastComputed[pid];
+    return;
+  }
+
+  // Block calculation when hard errors exist
+  if (hardErrors.length > 0) {
+    alertsEl.innerHTML = `<div class="banner error"><div class="banner-title">⛔ Calculation Blocked — Invalid Input</div>${hardErrors.join('<br>')}</div>`;
+    resEl.innerHTML = '';
+    delete APP_STATE.lastComputed[pid];
+    return;
+  }
+
+  if (missingReq.length > 0) {
+    alertsEl.innerHTML = `<div class="banner info"><div class="banner-title">ℹ️ Enter Required Fields</div>Still needed for ${def.title.split('—')[0].trim()}: <strong>${missingReq.join(', ')}</strong></div>`;
+    resEl.innerHTML = '';
+    delete APP_STATE.lastComputed[pid];
+    return;
+  }
+
+  const refs = def.refs ? def.refs(pat.gender, pat.age) : {};
+  const data = def.compute(v, refs, pat);
+  APP_STATE.lastComputed[pid] = { data, v, pat };
+
+  // Build alerts
+  let alertHTML = '';
+  const panicMsgs = [];
+  let rowsHTML = '';
+  let grp = '';
+
+  data.rows.forEach(row => {
+    if (row.val === null || row.val === undefined) return;
+    if (row.g !== grp) {
+      grp = row.g;
+      rowsHTML += `<tr class="group-row"><td colspan="6">${escapeHtml(row.g)}</td></tr>`;
+    }
+    let flag = pid === 'reagent' ? 'CALC' : 'NORMAL';
+    let fClass = pid === 'reagent' ? 'info' : 'normal';
+    let gauge = '';
+    const isNum = typeof row.val === 'number' && !isNaN(row.val);
+
+    if (isNum && row.ref && row.ref.length === 2) {
+      const [lo, hi] = row.ref;
+      if (row.val < lo) { flag = 'LOW'; fClass = 'low'; }
+      else if (row.val > hi) { flag = 'HIGH'; fClass = 'high'; }
+      if (hi < 900) {
+        const pos = Math.max(0, Math.min(100, ((row.val - lo) / (hi - lo)) * 100));
+        gauge = `<div class="gauge-container"><div class="gauge-marker ${fClass}" style="left:${pos}%;"></div></div>`;
+      }
+    } else if (!isNum) {
+      flag = 'INVALID'; fClass = 'critical';
+    }
+
+    // Fixed panic check: null lower bound never triggers false low panic at 0!
+    if (isNum && row.panic) {
+      const lowHit = row.panic[0] !== null && row.val <= row.panic[0];
+      const highHit = row.panic[1] !== null && row.val >= row.panic[1];
+      if (lowHit || highHit) {
+        flag = 'CRITICAL'; fClass = 'critical';
+        panicMsgs.push(`${row.p} (${row.val} ${row.unit || ''})`);
+      }
+    }
+
+    const refText = (row.ref && row.ref.length === 2) ? (row.ref[1] >= 900 ? `≥ ${row.ref[0]}` : `${row.ref[0]} – ${row.ref[1]}`) : '—';
+    const conf = row.conf || { level: 'high', text: '🟢 High Confidence' };
+    const confCls = conf.level === 'high' ? 'high-conf' : conf.level === 'med' ? 'med-conf' : 'low-conf';
+
+    rowsHTML += `<tr>
+      <td data-label="Parameter"><strong>${escapeHtml(row.p)}</strong></td>
+      <td data-label="Result"><span class="pval ${fClass}">${escapeHtml(String(row.val))}</span>${gauge}</td>
+      <td data-label="Unit">${escapeHtml(row.unit || '—')}</td>
+      <td data-label="Reference">${escapeHtml(refText)}</td>
+      <td data-label="Flag"><span class="flag ${fClass}">${flag}</span></td>
+      <td data-label="Confidence"><span class="conf-badge ${confCls}">${escapeHtml(conf.text)}</span></td>
+    </tr>`;
+  });
+
+  if (panicMsgs.length) {
+    alertHTML += `<div class="banner panic"><div class="banner-title">🔴 CRITICAL VALUE(S): ${panicMsgs.join(', ')}</div>
+      Protocol: 1️⃣ Verify specimen (hemolysis / clot / patient ID) → 2️⃣ Repeat in duplicate → 3️⃣ Notify treating clinician directly &amp; document read-back.</div>`;
+  }
+  if (data.plausibility && data.plausibility.length) {
+    alertHTML += `<div class="banner plausibility"><div class="banner-title">⚠️ Automated Plausibility &amp; Pre-Analytical Check</div>${data.plausibility.map(escapeHtml).join('<br>')}</div>`;
+  }
+  if (data.warnings && data.warnings.length) {
+    alertHTML += `<div class="banner plausibility"><div class="banner-title">🟡 Clinical / Input Notice</div>${data.warnings.map(escapeHtml).join('<br>')}</div>`;
+  }
+  if (data.interpretation) {
+    alertHTML += `<div class="banner info"><div class="banner-title">${data.interpTitle}</div>${escapeHtml(data.interpretation)}</div>`;
+  }
+  alertsEl.innerHTML = alertHTML;
+
+  // Second-Opinion Drawers
+  let soHTML = '';
+  const soList = Array.isArray(data.secondOpinion) ? data.secondOpinion : (data.secondOpinion ? [data.secondOpinion] : []);
+  soList.forEach((so, idx) => {
+    const soId = `so-${pid}-${idx}`;
+    soHTML += `
+      <div class="second-opinion">
+        <div class="so-head" onclick="document.getElementById('${soId}').classList.toggle('collapsed')">
+          <span>⚖️ Second-Opinion Drawer: ${escapeHtml(so.title)}</span>
+          <span class="${so.disagree ? 'so-disagree-pill' : 'so-agree-pill'}">${escapeHtml(so.badge)}</span>
+        </div>
+        <div class="so-body" id="${soId}">
+          <div class="so-grid">
+            ${so.cards.map(c => `
+              <div class="so-card ${c.highlight ? 'highlight' : ''} ${c.primary ? 'primary' : ''}">
+                <div class="so-card-name">${escapeHtml(c.name)}</div>
+                <div class="so-card-val">${escapeHtml(String(c.val))}</div>
+                <div class="so-card-note">${escapeHtml(c.note)}</div>
+              </div>`).join('')}
+          </div>
+          <div class="consensus-bar">${escapeHtml(so.consensus)}</div>
+        </div>
+      </div>`;
+  });
+
+  // Plugged-In Arithmetic Audit Trail
+  let auditHTML = '';
+  if (data.audit && data.audit.length) {
+    const fId = `audit-${pid}`;
+    auditHTML = `
+      <div class="formula-section">
+        <button type="button" class="formula-toggle" onclick="document.getElementById('${fId}').classList.toggle('visible')">📐 Live Plugged-In Arithmetic Audit Trail (${data.audit.length} formula${data.audit.length > 1 ? 's' : ''}) ▾</button>
+        <div class="formula-content" id="${fId}">
+          ${data.audit.map(a => `
+            <div class="audit-item">
+              <div class="audit-title"><span>${escapeHtml(a.name)}</span><span class="audit-cite">${escapeHtml(a.cite)}</span></div>
+              <div class="audit-math">${escapeHtml(a.math)}</div>
+            </div>`).join('')}
+        </div>
+      </div>`;
+  }
+
+  if (!rowsHTML) {
+    resEl.innerHTML = '';
+    return;
+  }
+
+  resEl.innerHTML = `
+    <div class="results-box">
+      <div class="results-head">
+        <h3>${def.title.split('—')[0].trim()} Results</h3>
+        <span style="font-size:0.74rem;color:var(--muted);">Updated live</span>
+      </div>
+      <table class="res-table">
+        <thead><tr><th>Parameter</th><th>Result</th><th>Unit</th><th>Reference</th><th>Flag</th><th>Trust / Confidence</th></tr></thead>
+        <tbody>${rowsHTML}</tbody>
+      </table>
+      ${auditHTML}
+    </div>
+    ${soHTML}`;
+}
+
+// ============================================================
+// CROSS-PANEL PLAUSIBILITY ENGINE (Hemolysis Clue across RFT + LFT)
+// ============================================================
+function getCrossPanelAlertMessages() {
+  const k = toConventional('potass', APP_STATE.values.potass, APP_STATE.units.potass || 'conv');
+  const ast = toConventional('ast', APP_STATE.values.ast, APP_STATE.units.ast || 'conv');
+  const alt = toConventional('alt', APP_STATE.values.alt, APP_STATE.units.alt || 'conv');
+  const ldh = toConventional('ldh', APP_STATE.values.ldh, APP_STATE.units.ldh || 'conv');
+  const hapto = toConventional('hapto', APP_STATE.values.hapto, APP_STATE.units.hapto || 'conv');
+
+  const msgs = [];
+  if (k !== null && k >= 5.5) {
+    const clues = [];
+    const astDisproportionate = ast !== null && ast >= 80 && (alt === null || alt === 0 || (ast / alt) >= 1.5);
+    if (astDisproportionate) clues.push(`disproportionate AST (${ast} U/L${alt ? `, AST/ALT ${(ast/alt).toFixed(1)}` : ''})`);
+    if (ldh !== null && ldh > 300) clues.push(`LDH markedly elevated (${ldh} U/L)`);
+    if (hapto !== null && hapto < 30) clues.push(`Haptoglobin low (${hapto} mg/dL)`);
+    if (clues.length > 0) {
+      msgs.push(`Hyperkalemia (K⁺ = ${+k.toFixed(2)} mEq/L) paired with ${clues.join(' + ')}. Visually inspect serum/plasma for pink/red tint (hemolysis index) before releasing critical K⁺.`);
+    }
+  }
+  return msgs;
+}
+
+function evaluateCrossPanelAlerts() {
+  const box = document.getElementById('cross-panel-alerts');
+  if (!box) return;
+  const msgs = getCrossPanelAlertMessages();
+  box.innerHTML = msgs.map(m => `<div class="banner hemolysis"><div class="banner-title">🩸 RULE OUT IN-VITRO HEMOLYSIS (Cross-Panel Catch)</div>${escapeHtml(m)}</div>`).join('');
+}
+
+// ============================================================
+// PRESETS & RESET
+// ============================================================
+function applyPreset(pid, idx) {
+  const pr = PANEL_PRESETS[pid] && PANEL_PRESETS[pid][idx];
+  if (!pr) return;
+  if (pr.pat) {
+    if (pr.pat.gender) { APP_STATE.patient.gender = pr.pat.gender; document.getElementById('g_gender').value = pr.pat.gender; }
+    if (pr.pat.age !== undefined) { APP_STATE.patient.age = String(pr.pat.age); document.getElementById('g_age').value = pr.pat.age; }
+    if (pr.pat.weight !== undefined) { APP_STATE.patient.weight = String(pr.pat.weight); document.getElementById('g_weight').value = pr.pat.weight; }
+    onPatientChange();
+  }
+  Object.entries(pr.vals).forEach(([k, val]) => {
+    APP_STATE.units[k] = 'conv';
+    APP_STATE.values[k] = val === '' ? '' : String(val);
+    if (val === '') delete APP_STATE.canonical[k];
+    else APP_STATE.canonical[k] = parseFloat(val);
+  });
+  saveState();
+  APP_STATE.collapsed[pid] = false;
+  renderClinicalView();
+  runAllVisibleCalculations();
+  showToast(`Loaded preset: ${pr.name}`);
+}
+
+function loadOmniDemoCase() {
+  APP_STATE.patient = { gender: 'male', age: '54', weight: '74' };
+  document.getElementById('g_gender').value = 'male';
+  document.getElementById('g_age').value = '54';
+  document.getElementById('g_weight').value = '74';
+  onPatientChange();
+  const demo = {
+    // RFT
+    creat: '1.1', urea: '32', sodium: '139', potass: '6.1', chlor: '103', hco3: '23', ca: '9.0', alb: '3.9', ldh: '410',
+    // LFT
+    tbil: '2.2', dbil: '0.4', ast: '112', alt: '28', alp: '84', tp: '7.0', lalb: '3.9'
+  };
+  Object.entries(demo).forEach(([k, val]) => { APP_STATE.units[k] = 'conv'; APP_STATE.values[k] = val; APP_STATE.canonical[k] = parseFloat(val); });
+  saveState();
+  APP_STATE.collapsed.rft = false;
+  APP_STATE.collapsed.lft = false;
+  renderClinicalView();
+  runAllVisibleCalculations();
+  showToast('Loaded Multi-Panel Hemolysis Case (RFT + LFT)');
+}
+
+function clearPanel(pid) {
+  const def = TESTS[pid];
+  if (!def) return;
+  def.sections.forEach(s => s.fields.forEach(f => { delete APP_STATE.values[f.id]; delete APP_STATE.canonical[f.id]; }));
+  delete APP_STATE.lastComputed[pid];
+  saveState();
+  renderClinicalView();
+  runAllVisibleCalculations();
+  showToast(`Cleared ${def.title.split('—')[0].trim()}`);
+}
+
+function resetCurrentScope() {
+  if (APP_STATE.view === 'qc') {
+    ['qc_mean', 'qc_sd', 'qc_data'].forEach(id => { document.getElementById(id).value = ''; });
+    document.getElementById('qc-results-wrap').style.display = 'none';
+    document.getElementById('qc-error').style.display = 'none';
+    showToast('QC Tracker reset');
+  } else if (APP_STATE.view === 'converter') {
+    document.querySelectorAll('#conv-body input').forEach(i => { i.value = ''; });
+    showToast('Converter cleared');
+  } else if (APP_STATE.view === 'omni') {
+    APP_STATE.values = {};
+    APP_STATE.canonical = {};
+    APP_STATE.lastComputed = {};
+    saveState();
+    renderClinicalView();
+    evaluateCrossPanelAlerts();
+    showToast('All Omni-Workbench panels cleared');
+  } else if (TESTS[APP_STATE.view]) {
+    clearPanel(APP_STATE.view);
+  }
+}
+
+// ============================================================
+// MS WORD EXPORT (Exports Current Panel or All Populated Omni Panels)
+// ============================================================
+function exportWordReport() {
+  const ids = APP_STATE.view === 'omni' ? CLINICAL_IDS.filter(id => APP_STATE.lastComputed[id]) : (APP_STATE.lastComputed[APP_STATE.view] ? [APP_STATE.view] : []);
+  if (!ids.length) {
+    showToast('No calculated results to export yet.');
+    return;
+  }
+  const pat = getPatientObj();
+  let sectionsHtml = '';
+
+  // Include Cross-Panel Alerts (e.g., Hemolysis) in Word Report
+  const crossMsgs = getCrossPanelAlertMessages();
+  if (crossMsgs.length) {
+    sectionsHtml += `<div style="font-family:Calibri,sans-serif;background:#fee2e2;border:1px solid #dc2626;padding:8px 12px;margin:10px 0;color:#7f1d1d;">
+      <strong>RULE OUT IN-VITRO HEMOLYSIS (Cross-Panel Alert):</strong> ${crossMsgs.map(escapeHtml).join(' ')}
+    </div>`;
+  }
+
+  ids.forEach(pid => {
+    const computed = APP_STATE.lastComputed[pid];
+    const table = document.querySelector(`#panel-results-${pid} table.res-table tbody`);
+    if (!table || !computed) return;
+    const { data } = computed;
+
+    // Collect panic rows + plausibility + warnings + interpretation
+    const panics = [];
+    data.rows.forEach(r => {
+      if (typeof r.val === 'number' && !isNaN(r.val) && r.panic) {
+        if ((r.panic[0] !== null && r.val <= r.panic[0]) || (r.panic[1] !== null && r.val >= r.panic[1])) {
+          panics.push(`${r.p} (${r.val} ${r.unit || ''})`);
+        }
+      }
+    });
+
+    let caveatsHtml = '';
+    if (panics.length) {
+      caveatsHtml += `<p style="font-family:Calibri,sans-serif;background:#fee2e2;border-left:4px solid #dc2626;padding:6px 10px;color:#991b1b;margin:6px 0;"><strong>CRITICAL VALUE(S):</strong> ${escapeHtml(panics.join(', '))}. Verify specimen, repeat in duplicate, and notify clinician.</p>`;
+    }
+    if (data.plausibility && data.plausibility.length) {
+      caveatsHtml += `<p style="font-family:Calibri,sans-serif;background:#fef3c7;border-left:4px solid #d97706;padding:6px 10px;color:#78350f;margin:6px 0;"><strong>Plausibility / Pre-Analytical Alert:</strong> ${data.plausibility.map(escapeHtml).join(' | ')}</p>`;
+    }
+    if (data.warnings && data.warnings.length) {
+      caveatsHtml += `<p style="font-family:Calibri,sans-serif;background:#fef3c7;border-left:4px solid #d97706;padding:6px 10px;color:#78350f;margin:6px 0;"><strong>Clinical / Input Notice:</strong> ${data.warnings.map(escapeHtml).join(' | ')}</p>`;
+    }
+    if (data.interpretation) {
+      caveatsHtml += `<p style="font-family:Calibri,sans-serif;background:#e0f2fe;border-left:4px solid #0284c7;padding:6px 10px;color:#0c4a6e;margin:6px 0;"><strong>Interpretation:</strong> ${escapeHtml(data.interpretation)}</p>`;
+    }
+    const soList = Array.isArray(data.secondOpinion) ? data.secondOpinion : (data.secondOpinion ? [data.secondOpinion] : []);
+    soList.forEach(so => {
+      caveatsHtml += `<p style="font-family:Calibri,sans-serif;background:#f8fafc;border-left:4px solid #64748b;padding:6px 10px;color:#334155;margin:6px 0;"><strong>${escapeHtml(so.title)}:</strong> ${escapeHtml(so.consensus)}</p>`;
+    });
+
+    const rows = Array.from(table.querySelectorAll('tr')).map(tr => {
+      const cells = Array.from(tr.children).map(td => td.textContent.trim());
+      if (tr.classList.contains('group-row')) return `<tr><td colspan="6" style="font-weight:bold;background:#f1f5f9;padding:6px 10px;border:1px solid #ccc;">${escapeHtml(cells[0])}</td></tr>`;
+      return `<tr>${cells.map(c => `<td style="padding:6px 10px;border:1px solid #ccc;">${escapeHtml(c)}</td>`).join('')}</tr>`;
+    }).join('');
+    sectionsHtml += `
+      <h3 style="font-family:Calibri,sans-serif;margin-top:16px;">${escapeHtml(TESTS[pid].title)}</h3>
+      ${caveatsHtml}
+      <table style="border-collapse:collapse;width:100%;font-family:Calibri,sans-serif;font-size:10.5pt;">
+        <thead><tr>
+          <th style="border:1px solid #ccc;padding:6px;background:#e2e8f0;">Parameter</th>
+          <th style="border:1px solid #ccc;padding:6px;background:#e2e8f0;">Result</th>
+          <th style="border:1px solid #ccc;padding:6px;background:#e2e8f0;">Unit</th>
+          <th style="border:1px solid #ccc;padding:6px;background:#e2e8f0;">Reference</th>
+          <th style="border:1px solid #ccc;padding:6px;background:#e2e8f0;">Flag</th>
+          <th style="border:1px solid #ccc;padding:6px;background:#e2e8f0;">Confidence</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+  });
+
+  const html = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+    <head><meta charset='utf-8'><title>DiagCalc Pro Report</title></head>
+    <body>
+      <h2 style="font-family:Calibri,sans-serif;">DiagCalc Pro — Clinical Laboratory Report</h2>
+      <p style="font-family:Calibri,sans-serif;">Date: ${new Date().toLocaleDateString()} | Sex: ${pat.gender} | Age: ${pat.age ?? '—'} yrs | Weight: ${pat.weight ?? '—'} kg</p>
+      ${sectionsHtml}
+    </body></html>`;
+  const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `DiagCalc_Report_${new Date().toISOString().slice(0, 10)}.doc`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('MS Word report downloaded');
+}
+
+// ============================================================
+// UNIT CONVERTER TAB
+// ============================================================
+const CONVERSIONS = [
+  { label: 'Glucose', factor: 0.0555, conv: 'mg/dL', si: 'mmol/L' },
+  { label: 'Creatinine', factor: 88.4, conv: 'mg/dL', si: 'µmol/L' },
+  { label: 'Bilirubin (T/D)', factor: 17.1, conv: 'mg/dL', si: 'µmol/L' },
+  { label: 'Cholesterol', factor: 0.0259, conv: 'mg/dL', si: 'mmol/L' },
+  { label: 'Triglycerides', factor: 0.0113, conv: 'mg/dL', si: 'mmol/L' },
+  { label: 'Calcium', factor: 0.25, conv: 'mg/dL', si: 'mmol/L' },
+  { label: 'Uric Acid', factor: 59.48, conv: 'mg/dL', si: 'µmol/L' },
+  { label: 'Urea', factor: 0.1665, conv: 'mg/dL', si: 'mmol/L' },
+  { label: 'BUN', factor: 0.357, conv: 'mg/dL', si: 'mmol/L' },
+  { label: 'Hemoglobin', factor: 10, conv: 'g/dL', si: 'g/L' },
+  { label: 'Total Protein', factor: 10, conv: 'g/dL', si: 'g/L' },
+  { label: 'Albumin', factor: 10, conv: 'g/dL', si: 'g/L' },
+  { label: 'Iron', factor: 0.179, conv: 'µg/dL', si: 'µmol/L' },
+  { label: 'TIBC', factor: 0.179, conv: 'µg/dL', si: 'µmol/L' },
+  { label: 'Phosphorus', factor: 0.323, conv: 'mg/dL', si: 'mmol/L' },
+  { label: 'Magnesium', factor: 0.411, conv: 'mg/dL', si: 'mmol/L' },
+  { label: 'CRP', factor: 10, conv: 'mg/dL', si: 'mg/L' },
+  { label: 'ALT / AST / ALP / LDH / CK', factor: 1, conv: 'U/L', si: 'U/L', note: 'Enzyme activity units are already SI.' }
+];
+
+function buildConverter() {
+  const el = document.getElementById('conv-body');
+  if (el.dataset.built) return;
+  let html = '';
+  CONVERSIONS.forEach((c, i) => {
+    html += `<div class="conv-row">
+      <div><label style="font-weight:600;font-size:0.8rem;">${c.label}</label><br><input type="number" inputmode="decimal" id="c_conv_${i}" placeholder="${c.conv}" oninput="doConv(${i}, 'conv')"></div>
+      <div style="color:var(--muted);font-size:1.25rem;padding-top:16px;">↔</div>
+      <div><label style="font-weight:600;font-size:0.8rem;">&nbsp;</label><br><input type="number" inputmode="decimal" id="c_si_${i}" placeholder="${c.si}" oninput="doConv(${i}, 'si')"></div>
+    </div>${c.note ? `<div class="conv-note">${c.note}</div>` : ''}`;
+  });
+  html += `<div class="conv-row" style="border-top:1px solid var(--border);padding-top:14px;margin-top:6px;">
+    <div><label style="font-weight:600;font-size:0.8rem;">HbA1c (NGSP %)</label><br><input type="number" inputmode="decimal" id="a1c_ngsp" placeholder="%" oninput="doHbA1c('ngsp')"></div>
+    <div style="color:var(--muted);font-size:1.25rem;padding-top:16px;">↔</div>
+    <div><label style="font-weight:600;font-size:0.8rem;">HbA1c (IFCC mmol/mol)</label><br><input type="number" inputmode="decimal" id="a1c_ifcc" placeholder="mmol/mol" oninput="doHbA1c('ifcc')"></div>
+  </div><div class="conv-note">IFCC = (NGSP % − 2.15) × 10.929</div>`;
+  el.innerHTML = html;
+  el.dataset.built = '1';
+}
+function doConv(index, source) {
+  const data = CONVERSIONS[index];
+  const vc = document.getElementById(`c_conv_${index}`);
+  const vs = document.getElementById(`c_si_${index}`);
+  if (source === 'conv') vs.value = vc.value === '' ? '' : (parseFloat(vc.value) * data.factor).toFixed(2);
+  else vc.value = vs.value === '' ? '' : (parseFloat(vs.value) / data.factor).toFixed(2);
+}
+function doHbA1c(source) {
+  const ngsp = document.getElementById('a1c_ngsp'), ifcc = document.getElementById('a1c_ifcc');
+  if (source === 'ngsp') ifcc.value = ngsp.value === '' ? '' : ((parseFloat(ngsp.value) - 2.15) * 10.929).toFixed(1);
+  else ngsp.value = ifcc.value === '' ? '' : ((parseFloat(ifcc.value) / 10.929) + 2.15).toFixed(2);
+}
+
+// ============================================================
+// PRE-ANALYTICAL KNOWLEDGE BASE
+// ============================================================
+const TUBES = {
+  lavender: { name: 'Lavender (EDTA)', hex: '#a855f7', colors: ['purple', 'lavender', 'violet'] },
+  gold:     { name: 'Gold / Yellow (SST-Gel)', hex: '#eab308', colors: ['yellow', 'gold'] },
+  citrate:  { name: 'Light Blue (Citrate)', hex: '#38bdf8', colors: ['blue', 'light blue', 'sky blue'] },
+  grey:     { name: 'Grey (Fluoride/Oxalate)', hex: '#94a3b8', colors: ['grey', 'gray'] },
+  green:    { name: 'Green (Heparin)', hex: '#22c55e', colors: ['green'] },
+  red:      { name: 'Red (Plain)', hex: '#ef4444', colors: ['red'] },
+  pink:     { name: 'Pink (EDTA — Blood Bank)', hex: '#ec4899', colors: ['pink'] },
+  black:    { name: 'Black (Sodium Citrate — ESR)', hex: '#334155', colors: ['black'] },
+  urine:    { name: 'Urine Container', hex: '#f59e0b', colors: ['urine container'] },
+  stool:    { name: 'Stool Container', hex: '#78716c', colors: [] },
+  swab:     { name: 'Sterile Swab', hex: '#6b7280', colors: [] },
+  none:     { name: 'Direct / Bedside', hex: '#64748b', colors: [] }
+};
+
+const PRE_ANAL_DATA = [
+  { n: 'CBC (Complete Blood Count)', a: ['cbc', 'complete blood count', 'hemogram'], tb: 'lavender', v: '2 mL', c: 'No', s: '24h at RT, 72h at 2–8°C', r: 'Clotted sample, underfilled tube', m: 'Automated cell counter', t: '30–60 min' },
+  { n: 'ESR', a: ['esr', 'erythrocyte sedimentation rate'], tb: 'black', v: '1.6 mL', s: 'Run within 2h at RT', r: 'Clots, underfilled, delay >4h', m: 'Westergren', t: '1–2h' },
+  { n: 'PT / INR', a: ['pt', 'inr', 'prothrombin time'], tb: 'citrate', v: '1.8 mL (exact 9:1)', c: 'Yes, within 1h', s: '24h at RT', r: 'Under/overfilled, clotted, hemolyzed', m: 'Clot-based', t: '30–60 min' },
+  { n: 'APTT', a: ['aptt', 'ptt', 'activated partial thromboplastin time'], tb: 'citrate', v: '1.8 mL (exact 9:1)', c: 'Yes', s: '4h at RT', r: 'Wrong ratio, clotted, heparin contamination', m: 'Clot-based', t: '30–60 min' },
+  { n: 'D-Dimer', a: ['d-dimer', 'ddimer'], tb: 'citrate', v: '1.8 mL', s: '8h at RT', m: 'Immunoturbidimetric', t: '1–2h' },
+  { n: 'FBS (Fasting Blood Sugar)', a: ['fbs', 'fasting glucose', 'fasting blood sugar'], tb: 'grey', v: '2 mL', f: '8–12h fasting', c: 'Yes', s: '24h at 2–8°C', r: 'Wrong tube (glycolysis), hemolyzed', m: 'Hexokinase / GOD-POD', t: '30–60 min' },
+  { n: 'HbA1c (Glycated Hemoglobin)', a: ['hba1c', 'a1c'], tb: 'lavender', v: '2 mL', f: 'Not required', s: '7 days at 2–8°C', m: 'HPLC / Immunoturbidimetric', t: '1–2h' },
+  { n: 'KFT / RFT (Renal Function Panel)', a: ['kft', 'rft', 'renal', 'creatinine', 'urea', 'bun'], tb: 'gold', v: '3–5 mL', f: 'Fasting preferred', s: '24h RT, 5d at 2–8°C', r: 'Hemolyzed sample', m: 'Enzymatic / Jaffe / Urease', t: '30–60 min' },
+  { n: 'LFT (Liver Function Panel)', a: ['lft', 'liver', 'bilirubin', 'ast', 'alt', 'sgot', 'sgpt'], tb: 'gold', v: '3–5 mL', c: 'Yes', s: 'Protect from light; 5d at 2–8°C', r: 'Hemolysis (elevates AST/ALT), light exposure', m: 'Diazo / IFCC kinetic', t: '30–60 min' },
+  { n: 'Lipid Profile Panel', a: ['lipid', 'cholesterol', 'ldl', 'hdl', 'tg', 'triglycerides'], tb: 'gold', v: '3–5 mL', f: '9–12h fasting required', s: '24h at RT', r: 'Non-fasting sample (elevates TG)', m: 'Enzymatic CHOD/GPO-POD', t: '30–60 min' },
+  { n: 'Electrolytes Panel (Na, K, Cl, HCO3)', a: ['electrolytes', 'sodium', 'potassium', 'chloride', 'bicarbonate'], tb: 'green', v: '3 mL', c: 'Yes, immediately', s: 'Run promptly', r: 'Hemolysis (falsely elevates K⁺), prolonged tourniquet', m: 'ISE', t: '15–30 min' },
+  { n: 'Ionized Calcium', a: ['ica', 'ionized calcium'], tb: 'green', v: 'Anaerobic, no gel', c: 'No, run immediately', r: 'Air bubbles (pH shift alters iCa)', m: 'ISE', t: 'Stat' },
+  { n: 'Iron Studies (Iron, TIBC, Ferritin)', a: ['iron', 'fe', 'tibc', 'ferritin', 'tsat'], tb: 'gold', v: '3–5 mL', f: 'Morning fasting required (diurnal variation)', r: 'Hemolyzed sample', m: 'Ferrozine / CLIA', t: '1–2h' },
+  { n: 'Urine Microalbumin / UACR / PCR', a: ['urine', 'uacr', 'pcr', 'microalbumin', 'urine protein'], tb: 'urine', v: '10–20 mL early morning spot', r: 'Blood contamination, delay >2h RT', m: 'Immunoturbidimetric / Pyrogallol red', t: '1–2h' },
+  { n: 'Thyroid Panel (TSH, FT3, FT4)', a: ['tsh', 'ft3', 'ft4', 'thyroid'], tb: 'gold', v: '3–5 mL', m: 'CLIA / ECLIA', t: '1–2h' },
+  { n: 'Troponin I / T', a: ['troponin', 'cardiac'], tb: 'gold', v: '3–5 mL', r: 'Hemolysis interference', m: 'High-sensitivity CLIA', t: 'Stat: 30 min' },
+  { n: 'Blood Grouping & Crossmatch', a: ['blood group', 'abo', 'crossmatch'], tb: 'pink', v: '4 mL', r: 'Strict 2-identifier labeling required', m: 'Gel card / tube', t: '30–60 min' }
+];
+PRE_ANAL_DATA.forEach(d => { const t = TUBES[d.tb]; if (t && t.colors) d.a = d.a.concat(t.colors); });
+
+function levenshtein(a, b) {
+  const m = a.length, n = b.length;
+  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = 0; i <= m; i++) dp[i][0] = i;
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) {
+    dp[i][j] = a[i - 1] === b[j - 1] ? dp[i - 1][j - 1] : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]);
+  }
+  return dp[m][n];
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function searchPA(term) {
+  term = term.trim().toLowerCase();
+  if (!term) return PRE_ANAL_DATA;
+  const scored = [];
+  PRE_ANAL_DATA.forEach(d => {
+    const nameL = d.n.toLowerCase();
+    const hay = [nameL, ...d.a].join(' ');
+    let score = 999;
+    if (nameL === term || d.a.includes(term)) score = 0;
+    else if (nameL.startsWith(term) || d.a.some(al => al.startsWith(term))) score = 1;
+    else if (hay.includes(term)) score = 2;
+    else if (term.length >= 3) {
+      const best = Math.min(levenshtein(term, nameL), ...d.a.map(al => levenshtein(term, al)));
+      if (best <= 2) score = 3 + best;
+    }
+    if (score < 999) scored.push({ d, score });
+  });
+  scored.sort((x, y) => x.score - y.score);
+  return scored.map(s => s.d);
+}
+
+function renderPADetail(d) {
+  const tube = TUBES[d.tb];
+  return `<div class="pa-detail-card">
+    <h3><span class="tube-icon" style="background:${tube.hex};"></span>${escapeHtml(d.n)}</h3>
+    <div class="pa-detail-grid">
+      <div class="pa-detail-item"><div class="pdl">🧪 Tube</div><div class="pdv">${tube.name}</div></div>
+      <div class="pa-detail-item"><div class="pdl">💉 Volume</div><div class="pdv">${d.v}</div></div>
+      <div class="pa-detail-item"><div class="pdl">⏳ Fasting</div><div class="pdv">${d.f || 'Not required'}</div></div>
+      <div class="pa-detail-item"><div class="pdl">🌀 Centrifuge</div><div class="pdv">${d.c || 'As per lab SOP'}</div></div>
+      <div class="pa-detail-item"><div class="pdl">❄️ Stability</div><div class="pdv">${d.s || 'Process promptly'}</div></div>
+      <div class="pa-detail-item"><div class="pdl">⚠️ Reject if</div><div class="pdv">${d.r || 'Hemolyzed, clotted, or mislabeled'}</div></div>
+      <div class="pa-detail-item"><div class="pdl">📋 Method</div><div class="pdv">${d.m || '—'}</div></div>
+      <div class="pa-detail-item"><div class="pdl">⏱️ TAT</div><div class="pdv">${d.t || 'Lab dependent'}</div></div>
+    </div>
+    <button class="pa-back" onclick="document.getElementById('pa-search').value=''; filterPA();">← Show all tests</button>
+  </div>`;
+}
+
+function selectPA(name) {
+  document.getElementById('pa-search').value = name;
+  filterPA();
+}
+
+function filterPA() {
+  const term = document.getElementById('pa-search').value;
+  const results = searchPA(term);
+  const body = document.getElementById('pa-body');
+  const detail = document.getElementById('pa-detail');
+  const noRes = document.getElementById('pa-noresult');
+  const tableWrap = document.getElementById('pa-table-wrap');
+  detail.innerHTML = ''; noRes.style.display = 'none'; tableWrap.style.display = 'none';
+
+  if (results.length === 0) {
+    noRes.innerHTML = `No match for "<strong>${escapeHtml(term)}</strong>". Try "CBC", "LFT", "purple", or "gold".`;
+    noRes.style.display = 'block';
+    return;
+  }
+  if (results.length === 1 && term.trim()) {
+    detail.innerHTML = renderPADetail(results[0]);
+    return;
+  }
+  tableWrap.style.display = 'block';
+  body.innerHTML = results.map(d => {
+    const tube = TUBES[d.tb];
+    return `<tr class="pa-item" onclick="selectPA('${d.n.replace(/'/g, "\\'")}')">
+      <td data-label="Test"><strong>${escapeHtml(d.n)}</strong></td>
+      <td data-label="Tube"><span class="tube-badge" style="background:${tube.hex}">${tube.name}</span></td>
+      <td data-label="Volume">${escapeHtml(d.v)}</td>
+      <td data-label="TAT">${escapeHtml(d.t || '—')}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ============================================================
+// QC TRACKER — WESTGARD MULTI-RULES + LEVEY-JENNINGS
+// ============================================================
+function loadQCPreset() {
+  document.getElementById('qc_mean').value = '100';
+  document.getElementById('qc_sd').value = '2';
+  document.getElementById('qc_data').value = '99, 101, 100, 98, 102, 105, 105.5, 97, 107';
+  calculateQC();
+}
+function scheduleQC() {
+  clearTimeout(qcDebounceTimer);
+  qcDebounceTimer = setTimeout(calculateQC, 250);
+}
+function calculateQC() {
+  const raw = document.getElementById('qc_data').value.trim();
+  const errEl = document.getElementById('qc-error');
+  const wrap = document.getElementById('qc-results-wrap');
+  errEl.style.display = 'none';
+  if (!raw) { wrap.style.display = 'none'; return; }
+  const data = raw.split(',').map(s => parseFloat(s.trim())).filter(n => !isNaN(n));
+  if (data.length < 2) {
+    errEl.textContent = 'Enter at least 2 valid numeric QC points separated by commas.';
+    errEl.style.display = 'block';
+    wrap.style.display = 'none';
+    return;
+  }
+  const targetMean = parseFloat(document.getElementById('qc_mean').value);
+  const targetSd = parseFloat(document.getElementById('qc_sd').value);
+  const n = data.length;
+  const calcMean = data.reduce((a, b) => a + b, 0) / n;
+  const calcSd = Math.sqrt(data.reduce((a, b) => a + Math.pow(b - calcMean, 2), 0) / (n > 1 ? n - 1 : 1));
+  const mean = !isNaN(targetMean) ? targetMean : calcMean;
+  const sd = (!isNaN(targetSd) && targetSd > 0) ? targetSd : (calcSd || Math.max(Math.abs(mean) * 0.02, 0.01));
+  const cv = (sd && mean) ? +((sd / mean) * 100).toFixed(2) : null;
+  const z = data.map(v => +((v - mean) / sd).toFixed(2));
+
+  const violations = data.map(() => []);
+  z.forEach((zi, i) => {
+    if (Math.abs(zi) > 3) violations[i].push('1-3s (Reject)');
+    else if (Math.abs(zi) > 2) violations[i].push('1-2s (Warning)');
+  });
+  for (let i = 1; i < z.length; i++) {
+    if (Math.abs(z[i]) > 2 && Math.abs(z[i - 1]) > 2 && Math.sign(z[i]) === Math.sign(z[i - 1]) && Math.sign(z[i]) !== 0) violations[i].push('2-2s (Reject)');
+    if (Math.abs(z[i] - z[i - 1]) > 4) violations[i].push('R-4s (Reject)');
+  }
+  for (let i = 3; i < z.length; i++) {
+    const w = z.slice(i - 3, i + 1);
+    if (w.every(v => v > 1) || w.every(v => v < -1)) violations[i].push('4-1s (Reject)');
+  }
+  for (let i = 9; i < z.length; i++) {
+    const w = z.slice(i - 9, i + 1);
+    if (w.every(v => v > 0) || w.every(v => v < 0)) violations[i].push('10x (Reject)');
+  }
+
+  const anyReject = violations.some(v => v.some(x => x.includes('Reject')));
+  document.getElementById('qc-summary').innerHTML = `
+    <div class="sum-item"><span class="sv">${mean.toFixed(2)}</span><span class="sl">Mean</span></div>
+    <div class="sum-item"><span class="sv">${sd.toFixed(2)}</span><span class="sl">SD</span></div>
+    <div class="sum-item"><span class="sv">${cv !== null ? cv + '%' : '—'}</span><span class="sl">CV</span></div>
+    <div class="sum-item"><span class="sv" style="color:${anyReject ? 'var(--danger)' : 'var(--success)'}">${anyReject ? 'OUT OF CONTROL' : 'IN CONTROL'}</span><span class="sl">Westgard Status</span></div>`;
+
+  document.getElementById('qc-res-body').innerHTML = data.map((v, i) => {
+    const status = violations[i].length ? violations[i].join(', ') : 'Accept';
+    const fClass = violations[i].some(x => x.includes('Reject')) ? 'critical' : violations[i].length ? 'warning' : 'normal';
+    return `<tr><td data-label="Run #">${i + 1}</td><td data-label="Value">${v}</td><td data-label="Z-Score">${z[i]}</td><td data-label="Status"><span class="flag ${fClass}">${status}</span></td></tr>`;
+  }).join('');
+
+  wrap.style.display = 'block';
+  drawLJChart(data, mean, sd);
+}
+
+function drawLJChart(data, mean, sd) {
+  const canvas = document.getElementById('ljChart');
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  const isDark = document.body.getAttribute('data-theme') === 'dark';
+  ctx.fillStyle = isDark ? '#111827' : '#ffffff';
+  ctx.fillRect(0, 0, w, h);
+  const padL = 55, padR = 20, padT = 20, padB = 28;
+  const plotW = w - padL - padR, plotH = h - padT - padB;
+  const effSd = sd || 1;
+  const yMin = mean - 4 * effSd, yMax = mean + 4 * effSd;
+  const yToPx = y => padT + plotH - ((y - yMin) / (yMax - yMin)) * plotH;
+  const xToPx = i => padL + (data.length > 1 ? (i / (data.length - 1)) * plotW : plotW / 2);
+
+  ctx.font = '11px Inter, system-ui';
+  [-3, -2, -1, 0, 1, 2, 3].forEach(k => {
+    const y = yToPx(mean + k * effSd);
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y);
+    ctx.strokeStyle = k === 0 ? (isDark ? '#38bdf8' : '#0284c7') : Math.abs(k) === 3 ? '#ef4444' : Math.abs(k) === 2 ? '#f59e0b' : (isDark ? '#334155' : '#e2e8f0');
+    ctx.lineWidth = k === 0 ? 2 : 1;
+    ctx.stroke();
+    ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
+    ctx.fillText(k === 0 ? 'Mean' : (k > 0 ? '+' : '') + k + 'SD', 4, y + 4);
+  });
+
+  ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
+  ctx.lineWidth = 2; ctx.beginPath();
+  data.forEach((v, i) => { const x = xToPx(i), y = yToPx(v); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+  ctx.stroke();
+  data.forEach((v, i) => {
+    const x = xToPx(i), y = yToPx(v);
+    const zi = (v - mean) / effSd;
+    ctx.fillStyle = Math.abs(zi) > 3 ? '#dc2626' : Math.abs(zi) > 2 ? '#d97706' : (isDark ? '#38bdf8' : '#0284c7');
+    ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2); ctx.fill();
+  });
+}
+
+// ============================================================
+// ANALYZER PDF & TEXT PARSER (Fixed: No end-of-line $, Albumin -> LFT+RFT, Age/Sex headers)
+// ============================================================
+// Ordered strictly from MOST SPECIFIC (and explicit skip rules) to generic!
+const ANALYTE_RULES = [
+  // Explicit ignore rules for calculated/unmapped lipid & ratio lines so they NEVER mis-map to TC or HDL
+  { fields: [], skip: true, aliases: ['non-hdl cholesterol', 'non hdl cholesterol', 'non-hdl-c', 'non-hdl', 'non hdl', 'ldl cholesterol', 'ldl-c', 'ldl', 'vldl cholesterol', 'vldl-c', 'vldl', 'tc/hdl', 'ldl/hdl', 'cholesterol/hdl', 'a/g ratio', 'ast/alt', 'bun/creat', 'uacr', 'albumin/creatinine', 'protein/creatinine'] },
+  // Specific HbA1c MUST precede Hemoglobin!
+  { fields: ['a1c'],     aliases: ['glycated hemoglobin', 'glycosylated hemoglobin', 'hemoglobin a1c', 'hb a1c', 'hba1c', 'a1c'] },
+  { fields: ['hb'],      aliases: ['hemoglobin', 'haemoglobin', 'hgb', 'hb'], exclude: /glycat|glycosyl|a1c|mch|urine|fetal/i },
+  { fields: ['rbc'],     aliases: ['rbc count', 'red blood cell count', 'red blood cell', 'rbc'] },
+  { fields: ['hct'],     aliases: ['hematocrit', 'haematocrit', 'pcv', 'hct'] },
+  { fields: ['wbc'],     aliases: ['total leucocyte count', 'total leukocyte count', 'total wbc count', 'white blood cell', 'wbc', 'tlc'] },
+  { fields: ['neut'],    aliases: ['neutrophils', 'neutrophil', 'polymorphs', 'neut'], exclude: /absolute|anc/i },
+  { fields: ['lymph'],   aliases: ['lymphocytes', 'lymphocyte', 'lymph'], exclude: /absolute|alc/i },
+  { fields: ['mono'],    aliases: ['monocytes', 'monocyte', 'mono'], exclude: /absolute|amc/i },
+  { fields: ['eos'],     aliases: ['eosinophils', 'eosinophil', 'eos'], exclude: /absolute|aec/i },
+  { fields: ['baso'],    aliases: ['basophils', 'basophil', 'baso'], exclude: /absolute|abc/i },
+  { fields: ['plt'],     aliases: ['platelet count', 'platelets', 'platelet', 'plt'] },
+  { fields: ['rdwcv'],   aliases: ['rdw-cv', 'rdw cv', 'rdw'] },
+  { fields: ['mpv'],     aliases: ['mean platelet volume', 'mpv'] },
+  // Urine analytes MUST precede serum Creatinine / Protein / Albumin
+  { fields: ['u_creat'], aliases: ['urine creatinine', 'u.creatinine', 'u creat'] },
+  { fields: ['u_mca'],   aliases: ['urine microalbumin', 'microalbumin'] },
+  { fields: ['u_prot'],  aliases: ['urine total protein', 'urine protein'] },
+  { fields: ['creat'],   aliases: ['serum creatinine', 's.creatinine', 's creatinine', 'creatinine'] },
+  { fields: ['urea'],    aliases: ['serum urea', 'blood urea', 'urea'], exclude: /nitrogen|bun/i },
+  { fields: ['bun'],     aliases: ['blood urea nitrogen', 'bun'] },
+  { fields: ['uricac'],  aliases: ['uric acid'] },
+  { fields: ['sodium'],  aliases: ['serum sodium', 'sodium', 'na+'] },
+  { fields: ['potass'],  aliases: ['serum potassium', 'potassium', 'k+'] },
+  { fields: ['chlor'],   aliases: ['serum chloride', 'chloride', 'cl-'] },
+  { fields: ['hco3'],    aliases: ['bicarbonate', 'hco3'] },
+  { fields: ['ca'],      aliases: ['total calcium', 'serum calcium', 's.calcium', 'calcium'], exclude: /ionized|corrected/i },
+  { fields: ['ldh'],     aliases: ['lactate dehydrogenase', 'ldh'] },
+  { fields: ['hapto'],   aliases: ['haptoglobin'] },
+  // Albumin maps cleanly to BOTH RFT (alb) and LFT (lalb)
+  { fields: ['alb', 'lalb'], aliases: ['serum albumin', 's.albumin', 'albumin', 'alb'], exclude: /microalbumin|urine|ratio/i },
+  { fields: ['tbil'],    aliases: ['total bilirubin', 't.bilirubin', 't bili', 'tbil'] },
+  { fields: ['dbil'],    aliases: ['direct bilirubin', 'd.bilirubin', 'd bili', 'dbil'] },
+  { fields: ['ast'],     aliases: ['aspartate aminotransferase', 'sgot', 'ast'] },
+  { fields: ['alt'],     aliases: ['alanine aminotransferase', 'sgpt', 'alt'] },
+  { fields: ['alp'],     aliases: ['alkaline phosphatase', 'alp'] },
+  { fields: ['ggt'],     aliases: ['gamma glutamyl', 'gamma gt', 'ggt'] },
+  { fields: ['tp'],      aliases: ['total protein', 'serum protein'] },
+  // Specific HDL MUST precede Total Cholesterol!
+  { fields: ['hdl'],     aliases: ['hdl cholesterol', 'hdl-c', 'hdl'], exclude: /non[\s\-]?hdl|ratio|tc\s*\/\s*hdl|ldl\s*\/\s*hdl/i },
+  { fields: ['tc'],      aliases: ['total cholesterol', 'serum cholesterol', 'cholesterol'], exclude: /hdl|ldl|vldl|ratio/i },
+  { fields: ['tg'],      aliases: ['triglycerides', 'triglyceride', 'trig'] },
+  { fields: ['glu'],     aliases: ['fasting blood sugar', 'fasting glucose', 'blood glucose', 'glucose', 'fbs'] },
+  { fields: ['ins'],     aliases: ['fasting insulin', 'serum insulin', 'insulin'] },
+  { fields: ['fe'],      aliases: ['serum iron', 'iron'], exclude: /binding|tibc|uibc|saturation/i },
+  { fields: ['tibc'],    aliases: ['total iron binding capacity', 'tibc'] },
+  { fields: ['ferr'],    aliases: ['serum ferritin', 'ferritin'] },
+  { fields: ['aptt_ctrl'], aliases: ['aptt control', 'aptt ctrl'] },
+  { fields: ['aptt_pat'],  aliases: ['aptt patient', 'aptt test', 'aptt'], exclude: /ratio|control|ctrl/i },
+  { fields: ['pt_ctrl'],   aliases: ['pt control', 'mnpt', 'pt ctrl'] },
+  { fields: ['pt_pat'],    aliases: ['prothrombin time', 'pt patient', 'pt test'], exclude: /ratio|control|ctrl|inr/i },
+  { fields: ['isi'],       aliases: ['isi'] }
+];
+
+function escapeRegExp(s) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function normalizeUnitStr(u) {
+  return String(u || '').trim().toLowerCase().replace(/μ|µ/g, 'u').replace(/\s+/g, '');
+}
+
+function detectUnitMode(fieldId, rawUnit) {
+  const spec = UNIT_SPECS[fieldId];
+  if (!spec || !rawUnit) return { mode: 'conv', matched: true };
+  const norm = normalizeUnitStr(rawUnit);
+  const siNorm = normalizeUnitStr(spec.si);
+  const convNorm = normalizeUnitStr(spec.conv);
+  if (norm === siNorm || (siNorm === 'umol/l' && (norm === 'umol/l' || norm === 'mcmol/l')) || (siNorm === 'mmol/l' && norm === 'mmol/l') || (siNorm === 'g/l' && norm === 'g/l') || (siNorm === 'mg/l' && norm === 'mg/l')) {
+    return { mode: 'si', matched: true };
+  }
+  if (norm === convNorm || norm === 'gm/dl' || norm === 'gm%' || norm === 'g%') {
+    return { mode: 'conv', matched: true };
+  }
+  return { mode: 'conv', matched: false };
+}
+
+function parseAnalyzerText(text) {
+  const lines = text.split(/\r?\n/);
+  const found = {};
+  const demographics = { age: null, gender: null };
+
+  // Extract Patient Age & Gender from report headers
+  const fullHeader = lines.slice(0, 20).join(' ');
+  const ageMatch = fullHeader.match(/\b(?:age(?:\s*\/\s*sex|\s*\/\s*gender)?|yrs?|years?)\s*[:\/\-]?\s*(\d{1,3})\s*(?:y|yr|yrs|years)?\b/i)
+    || fullHeader.match(/\b(\d{1,3})\s*(?:yrs?|years?)\b/i);
+  if (ageMatch) {
+    const a = parseInt(ageMatch[1], 10);
+    if (a >= 0 && a <= 120) demographics.age = a;
+  }
+  const genMatch = fullHeader.match(/\b(?:sex|gender|age\s*\/\s*sex)\s*[:\/\-]?\s*(?:\d+\s*[yY]?\s*[\/,\-]\s*)?(female|male|f|m)\b/i)
+    || fullHeader.match(/\b(female|male)\b/i);
+  if (genMatch) {
+    const g = genMatch[1].toLowerCase();
+    demographics.gender = (g === 'f' || g === 'female') ? 'female' : 'male';
+  }
+
+  // Match AT MOST ONE best/most-specific rule per line!
+  lines.forEach(rawLine => {
+    const line = rawLine.trim();
+    if (!line) return;
+    const lower = line.toLowerCase();
+
+    for (const rule of ANALYTE_RULES) {
+      if (rule.exclude && rule.exclude.test(lower)) continue;
+
+      let matchedAlias = null;
+      let matchEndIdx = -1;
+      for (const al of rule.aliases) {
+        const re = new RegExp(`(?:^|[^a-z0-9])${escapeRegExp(al)}(?:$|[^a-z0-9])`, 'i');
+        const m = re.exec(lower);
+        if (m) {
+          matchedAlias = al;
+          matchEndIdx = m.index + m[0].length;
+          break;
+        }
+      }
+      if (!matchedAlias) continue;
+
+      // Explicit skip rule (e.g., LDL Cholesterol, Non-HDL Cholesterol, VLDL): stop processing this line!
+      if (rule.skip) return;
+
+      // Skip if all target fields already captured
+      if (rule.fields.every(f => found[f] !== undefined)) return;
+
+      // Extract first numeric value AFTER matched analyte name, allowing optional unit before number (e.g., "Neutrophils % 60")
+      const tail = line.slice(Math.max(0, matchEndIdx - 1));
+      const numMatch = tail.match(/^\s*[:=\-\|\t ]*(?:(?:\([^)]*\)|%|g\/dL|mg\/dL|mmol\/L|[µμu]mol\/L|g\/L|mg\/L|U\/L)\s*[:=\-\|\t ]*)*(?:[HL\*]\s+)?(\d+(?:\.\d+)?)\s*([A-Za-zµμ%\/\^0-9·×]*)/i);
+      if (!numMatch) return;
+      const val = parseFloat(numMatch[1]);
+      if (isNaN(val)) return;
+      let unit = (numMatch[2] || '').replace(/^\d+$/, '');
+      if (!unit && /^\s*[:=\-\|\t ]*%/.test(tail)) unit = '%';
+
+      const primaryField = rule.fields[0];
+      const uDetect = detectUnitMode(primaryField, unit);
+
+      rule.fields.forEach(f => {
+        if (found[f] === undefined) {
+          found[f] = {
+            label: matchedAlias.toUpperCase(),
+            value: val,
+            unit,
+            unitMode: uDetect.mode,
+            unitWarning: (!uDetect.matched && unit) ? `Unrecognized unit "${unit}" — verify` : null,
+            fields: rule.fields
+          };
+        }
+      });
+      return; // Exactly one rule matched for this line!
+    }
+  });
+
+  return { found, demographics };
+}
+
+function loadSampleReportText() {
+  const sample = `METROPOLIS DIAGNOSTICS — BIOCHEMISTRY & HEMATOLOGY REPORT
+Patient Name: Ananya Sen    Age/Sex: 46 Yrs / Female    Lab ID: 2026-8841
+------------------------------------------------------------------------
+Hemoglobin           10.4   g/dL       12.0 - 15.5
+RBC Count            4.2    x10^6/uL   3.8 - 5.2
+Hematocrit (PCV)     32.5   %          36.0 - 46.0
+WBC                  6.9    x10^3/uL   4.0 - 11.0
+Neutrophils          58     %          40 - 70
+Lymphocytes          33     %          20 - 40
+Monocytes            6      %          2 - 8
+Eosinophils          2      %          1 - 4
+Basophils            1      %          0 - 1
+Platelet Count       310    x10^3/uL   150 - 400
+RDW-CV               16.4   %          11.5 - 14.5
+Serum Creatinine     1.5    mg/dL      0.5 - 1.1
+Serum Urea           48     mg/dL      15 - 43
+Sodium               139    mEq/L      136 - 145
+Potassium            4.6    mEq/L      3.5 - 5.0
+Chloride             104    mEq/L      98 - 107
+Bicarbonate          20     mEq/L      22 - 29
+Total Calcium        8.4    mg/dL      8.5 - 10.2
+Albumin              3.1    g/dL       3.5 - 5.0
+Total Bilirubin      0.9    mg/dL      0.2 - 1.2
+Direct Bilirubin     0.2    mg/dL      0.0 - 0.3
+AST (SGOT)           28     U/L        10 - 40
+ALT (SGPT)           25     U/L        7 - 56
+Total Protein        6.6    g/dL       6.4 - 8.3`;
+  document.getElementById('pdf-raw-text').value = sample;
+  parsePastedText();
+}
+
+function parsePastedText() {
+  const text = document.getElementById('pdf-raw-text').value;
+  if (!text.trim()) { showToast('Paste report text first'); return; }
+  const result = parseAnalyzerText(text);
+  renderPdfExtract(result, 1);
+}
+
+const pdfDrop = document.getElementById('pdf-drop');
+if (pdfDrop) {
+  pdfDrop.addEventListener('dragover', e => { e.preventDefault(); pdfDrop.classList.add('drag'); });
+  pdfDrop.addEventListener('dragleave', () => pdfDrop.classList.remove('drag'));
+  pdfDrop.addEventListener('drop', e => { e.preventDefault(); pdfDrop.classList.remove('drag'); if (e.dataTransfer.files[0]) handlePdfFile(e.dataTransfer.files[0]); });
+}
+
+async function handlePdfFile(file) {
+  if (!file) return;
+  const statusEl = document.getElementById('pdf-status');
+  document.getElementById('pdf-extract-wrap').style.display = 'none';
+  statusEl.textContent = 'Reading PDF…';
+  if (!window.pdfjsLib) { statusEl.textContent = '⚠️ PDF engine failed to load — you can paste the report text below instead.'; return; }
+  try {
+    const buf = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+    let fullText = '';
+    for (let p = 1; p <= pdf.numPages; p++) {
+      const page = await pdf.getPage(p);
+      const content = await page.getTextContent();
+      const lines = {};
+      content.items.forEach(it => {
+        const y = Math.round(it.transform[5]);
+        (lines[y] = lines[y] || []).push({ x: it.transform[4], str: it.str });
+      });
+      const ys = Object.keys(lines).map(Number).sort((a, b) => b - a);
+      fullText += ys.map(y => lines[y].sort((a, b) => a.x - b.x).map(i => i.str).join(' ')).join('\n') + '\n';
+    }
+    document.getElementById('pdf-raw-text').value = fullText;
+    const result = parseAnalyzerText(fullText);
+    renderPdfExtract(result, pdf.numPages);
+  } catch (err) {
+    statusEl.textContent = '⚠️ Could not extract text from this PDF (it may be a scanned image). Paste text below instead.';
+  }
+}
+
+function renderPdfExtract(result, pageCount) {
+  const { found, demographics } = result;
+  const body = document.getElementById('pdf-extract-body');
+  const wrap = document.getElementById('pdf-extract-wrap');
+  const demoBanner = document.getElementById('pdf-demo-banner');
+  const keys = Object.keys(found);
+
+  document.getElementById('pdf-status').textContent = keys.length
+    ? `Scanned ${pageCount} page(s) — ${keys.length} field mapping(s) extracted.`
+    : `Scanned ${pageCount} page(s) — no recognizable lab values found.`;
+
+  if (!keys.length) { wrap.style.display = 'none'; window._pdfExtracted = null; return; }
+
+  if (demographics.age !== null || demographics.gender !== null) {
+    demoBanner.innerHTML = `👤 <strong>Header Demographics Detected:</strong> Age: ${demographics.age ?? '—'} yrs | Sex: ${demographics.gender ? demographics.gender.toUpperCase() : '—'} (will auto-populate Patient Bar)`;
+    demoBanner.style.display = 'block';
+  } else {
+    demoBanner.style.display = 'none';
+  }
+
+  // Group alb/lalb cleanly in preview
+  const seenLabels = new Set();
+  const displayRows = [];
+  keys.forEach(k => {
+    const item = found[k];
+    const sig = `${item.label}:${item.value}`;
+    if (seenLabels.has(sig)) return;
+    seenLabels.add(sig);
+    const uBadge = item.unitMode === 'si' ? ' <span class="flag info">SI auto-switch</span>' : (item.unitWarning ? ` <span class="flag warning">${escapeHtml(item.unitWarning)}</span>` : '');
+    displayRows.push(`<tr>
+      <td data-label="Detected">${escapeHtml(item.label)}</td>
+      <td data-label="Value"><strong>${item.value}</strong> ${escapeHtml(item.unit)}${uBadge}</td>
+      <td data-label="Mapped To"><code>${item.fields.join(' + ')}</code></td>
+    </tr>`);
+  });
+
+  body.innerHTML = displayRows.join('');
+  window._pdfExtracted = result;
+  populatePdfTargetSelect();
+  wrap.style.display = 'block';
+}
+
+function populatePdfTargetSelect() {
+  const sel = document.getElementById('pdf-target-test');
+  if (!sel) return;
+  let opts = `<option value="omni">⚡ Omni-Workbench (All Matched Panels)</option>`;
+  opts += CLINICAL_IDS.map(k => `<option value="${k}">${TESTS[k].title}</option>`).join('');
+  sel.innerHTML = opts;
+  if (window._pdfExtracted) {
+    const keys = Object.keys(window._pdfExtracted.found);
+    const matchedPanels = CLINICAL_IDS.filter(id => TESTS[id].sections.flatMap(s => s.fields.map(f => f.id)).some(f => keys.includes(f)));
+    if (matchedPanels.length === 1) sel.value = matchedPanels[0];
+    else sel.value = 'omni';
+  }
+}
+
+function pushPdfToCalculator() {
+  if (!window._pdfExtracted) return;
+  const { found, demographics } = window._pdfExtracted;
+  const target = document.getElementById('pdf-target-test').value || 'omni';
+
+  if (demographics.gender) {
+    APP_STATE.patient.gender = demographics.gender;
+    document.getElementById('g_gender').value = demographics.gender;
+  }
+  if (demographics.age !== null) {
+    APP_STATE.patient.age = String(demographics.age);
+    document.getElementById('g_age').value = demographics.age;
+  }
+  onPatientChange();
+
+  Object.entries(found).forEach(([fieldId, item]) => {
+    const mode = item.unitMode || 'conv';
+    APP_STATE.units[fieldId] = mode;
+    APP_STATE.values[fieldId] = String(item.value);
+    const spec = UNIT_SPECS[fieldId];
+    APP_STATE.canonical[fieldId] = (spec && mode === 'si') ? (item.value / spec.factor) : item.value;
+  });
+  saveState();
+
+  // Expand all panels that received values in Omni mode
+  CLINICAL_IDS.forEach(pid => {
+    const hasVal = TESTS[pid].sections.flatMap(s => s.fields.map(f => f.id)).some(f => found[f] !== undefined);
+    if (hasVal) APP_STATE.collapsed[pid] = false;
+  });
+
+  switchView(target);
+  showToast(`Applied ${Object.keys(found).length} values to ${target === 'omni' ? 'Omni-Workbench' : TESTS[target].title}`);
+}
+
+// ============================================================
+// INIT — Restore Persisted State & Start
+// ============================================================
+loadState();
+document.getElementById('g_gender').value = APP_STATE.patient.gender || 'male';
+document.getElementById('g_age').value = APP_STATE.patient.age || '';
+document.getElementById('g_weight').value = APP_STATE.patient.weight || '';
+onPatientChange();
+switchView(APP_STATE.view || 'omni');
+</script>
+</body>
+</html>
